@@ -1,0 +1,21 @@
+Yedi 20 • Kaynak ve çalışma talimatları
+
+Kod GPL-3.0-only kapsamında dağıtılır. Freqtrade Team kaynaklarından uyarlanan dosyalar ve değişiklikler Test14.md'de belirtilmiştir. Tam lisans COPYING, üçüncü taraf bildirimleri Lisanslar.txt içindedir. Garanti verilmez.
+Windows x64, Go 1.26.12
+cd Yedi20
+go test .
+go build -buildvcs=false -trimpath -ldflags="-s -w -H windowsgui" -o Yedi20.1.exe .
+
+Üst dizinde Node.js 24 ile çevrimdışı testler
+node parity20.cjs
+node --test Yedi20/backtest.test.cjs Yedi20/protect.test.cjs
+node --test Yedi20/*.test.cjs bars20.test.cjs
+
+reference14.json ve exit_cases14.json yalnızca doğrulama için kullanılır. Uygulamaya gömülmez. Python çalışma zamanında kullanılmaz.
+Referans verilerini tekrar üretmek isterseniz üst dizinin bir üstünde freq14 adlı klasöre https://github.com/freqtrade/freqtrade deposunun 5defb92b6064de80c19c197f7d7668015118f4ba sürümünü klonlayın. Ayrı bir geliştirme ortamında Python 3.12 ve freqtrade==2026.11 ile verify14.py ve exit_oracle14.py çalıştırılabilir. verify14.py çalıştığı andaki fiyatları çeker, eski dosyanın üzerine yazar.
+
+İsteğe bağlı arayüz testleri için Linux derlemesini test20-local adıyla üst dizine kaydedin. Chromium ve Python Playwright ile ui20.py, check20.py ve flow20.py ayrı çalıştırılır. flow20.py /tr yolunu yerel yanıtlarla değiştirir. Gerçek API bilgisi girilmez.
+
+Herkese açık pakette reference14.json yalnız sentetik karşılaştırma serisini içerir. symbols15.json altı TRY piyasasının test kurallarını içerir. Önceki sürümlerin raporlarında adı geçen ZIP paketleri bu depoya dahil edilmez.
+
+Tarihsel test çıktıları compare20.json ve results20.json içinde yer alır. Bu deneylerin tekrarı için data15 ve data20 klasörlerinde ilgili manifest.json dosyasında belirtilen .json.gz mum dosyaları gerekir. Ham veri dağıtılmıyor. Manifest dosyalarındaki kaynak, zaman aralığı ve dosya özetlerini kontrol edin. Aynı veriye erişiminiz varsa depo kökünde node compare20.cjs, node study20.cjs ve node causal20.cjs komutlarını çalıştırabilirsiniz. İlk iki komut mevcut sonuç dosyalarını yeniler. Güncel arka plan analizinin bu arşivlere ihtiyacı yoktur.

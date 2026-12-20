@@ -1,0 +1,181 @@
+<!doctype html><html lang="tr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Yedi • Planım</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#090c17 radial-gradient(ellipse at 25% 0,#201b44,transparent 55%) no-repeat;color:#f3f5ff;font:14px/1.5 system-ui,sans-serif;font-variant-numeric:tabular-nums;min-height:100vh}button,select{font:inherit;color:inherit;background:#1a2036;border:1px solid #313852;border-radius:10px;padding:9px 15px;cursor:pointer}button:hover,select:hover{background:#2d3252;transform:translateY(-1px)}button:disabled{opacity:.55;cursor:wait}button,select,.ticker{transition:.22s}header{background:#0b0d1cde;border-bottom:1px solid #272843}header>div,main{max-width:1380px;margin:auto;padding:18px 3%}header>div,.row,nav,.tools,.line{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.logo{font-size:22px;letter-spacing:3px;font-weight:850}.logo i{display:inline-block;width:31px;height:30px;background:linear-gradient(145deg,#67ffe2,#7a5bff 64%,#ed7cfa);clip-path:polygon(0 0,100% 0,58% 100%,26% 100%,57% 29%,0 29%);vertical-align:middle}nav{gap:4px}nav button{background:none;color:#a4abc4;border-color:transparent;font-weight:600}nav button.active{background:#322957;color:#dbccff;border:1px solid #594791}.muted,small,th{color:#9fa9c7}small,th{font-size:12px}h1,h2,h3,p{margin:0}h1{font-size:27px;letter-spacing:-.8px}h2{font-size:17px}h3{font-size:14px}.mint,.up{color:#48e7bd}.down{color:#ff769a}.gold{color:#ffca76}.pill{border-radius:20px;padding:6px 12px;background:#122c30;color:#5ce9be;font-size:12px;font-weight:650}.dot{display:inline-block;width:7px;height:7px;background:currentColor;border-radius:99px;margin-right:6px;animation:pulse 2s infinite}.offline{background:#362532;color:#ff9c9c}.offline .dot{animation:none}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 #53ffc490}60%{box-shadow:0 0 0 6px #53ffc400}}@keyframes enter{from{opacity:.2;transform:translateY(7px)}to{opacity:1;transform:none}}@keyframes blink{from{background:#52eec32a}to{background:transparent}}@keyframes move{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}.flash{animation:blink .8s}.page{animation:enter .38s ease}.page[hidden]{display:none}.intro{margin:8px 0 20px}.panel,.ticker{background:linear-gradient(135deg,#171c31,#101527);border:1px solid #292f49;border-radius:18px;min-width:0}.panel{padding:20px;margin-bottom:16px}.tickers{display:grid;grid-template-columns:repeat(6,1fr);gap:12px;margin-bottom:16px}.ticker{position:relative;overflow:hidden;text-align:left;padding:14px 15px 8px;background:linear-gradient(145deg,color-mix(in srgb,var(--accent) 10%,#14172a),#101426)}.ticker.active{border-color:var(--accent);box-shadow:0 0 22px color-mix(in srgb,var(--accent) 13%,transparent)}.ticker b{display:block;font-size:19px;margin:9px 0 2px;letter-spacing:-.5px}.ticker svg{display:block;width:100%;height:34px}.ticker path.trace{stroke-dasharray:1;animation:move .8s ease-out}.coin{background:var(--accent);color:#0e1020;border-radius:50%;display:inline-grid;place-content:center;width:25px;height:25px;font-size:16px;font-weight:800;margin-right:7px}.ticker .row{gap:2px;font-size:12px}.grid{display:grid;grid-template-columns:minmax(0,2.2fr) minmax(310px,1fr);gap:16px}.line{margin:12px 0}.track{height:9px;border-radius:8px;overflow:hidden;background:#f36190;margin:9px 0}.track div{height:100%;background:linear-gradient(90deg,#46d6bb,#4effd3);width:50%;transition:width .8s cubic-bezier(.2,.8,.2,1)}hr{border:0;border-top:1px solid #2b3049;margin:16px 0}.price{font-size:29px;font-weight:700;letter-spacing:-1px}.note{border-radius:12px;background:#252440;color:#d1c8ff;padding:12px 14px;margin-top:14px}.scroll{overflow:auto}table{border-collapse:collapse;width:100%;white-space:nowrap;text-align:right}td,th{padding:12px 9px;border-bottom:1px solid #292e44}td:first-child,th:first-child{text-align:left}th{font-weight:500}.tools{justify-content:flex-start;gap:5px}.tools button{padding:6px 11px}.tools button.active,.primary{background:linear-gradient(110deg,#7154df,#8c56cf);color:white;border-color:#a78bfe}.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}.metrics div{padding:12px;border-radius:12px;background:#0e1324}.metrics b{display:block;margin-top:5px;font-size:16px}#chart{margin:8px 0;min-height:200px}#chart svg{width:100%;display:block}#chart rect:hover{filter:brightness(1.7)}.explain p{margin:12px 0;color:#bcc4da}a{color:#a99bff}.tabs{margin-bottom:12px}.tag{font-size:11px;color:#c8bfff;letter-spacing:1px}footer{padding:8px 0 20px;color:#8c96b7;font-size:12px}.row button{font-size:13px}
+@media(max-width:1000px){.tickers{grid-template-columns:repeat(3,1fr)}.grid{display:block}nav{order:3;width:100%;overflow:auto;flex-wrap:nowrap;justify-content:flex-start}nav button{white-space:nowrap}}@media(max-width:560px){header>div,main{padding:13px 3%}.panel{padding:14px}.ticker{padding:10px 8px 5px;border-radius:12px}.ticker .coin{width:18px;height:18px;font-size:12px;margin-right:3px}.ticker b{font-size:13px}.ticker svg{height:22px}.tickers{gap:6px}.ticker .row{font-size:11px}.metrics div{padding:8px}.metrics b{font-size:13px}h1{font-size:22px}#chart{min-height:120px}nav button{padding:7px 10px;font-size:13px}.price{font-size:23px}.logo{font-size:18px}.row{gap:6px}}@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media(max-width:560px){nav{display:grid;grid-template-columns:1fr 1fr;gap:4px}nav button{padding:6px}.metrics{gap:5px}.panel{padding:12px}}.road{background:#101325;border-radius:10px;padding:12px 14px;margin-top:14px;border-left:3px solid #efb45d;color:#ffdd9c}.flash.downTick{animation:redflash .8s}@keyframes redflash{from{background:#ff769a42}to{background:transparent}}
+.split,.inputs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;margin:20px 0}.inputs{grid-template-columns:repeat(3,minmax(0,1fr))}.inputs label{color:#b4beda}.inputs input{width:100%;display:block;margin-top:6px}input{background:#0c1020;color:#eef;border:1px solid #353b53;border-radius:10px;padding:11px;font:inherit;min-width:0;max-width:100%}.metrics{margin-bottom:14px}#toast{position:fixed;bottom:20px;right:20px;background:#193c3e;color:#8dffdd;border:1px solid #34bf9e;padding:16px;border-radius:12px;max-width:90vw;z-index:8;animation:enter .4s}#radar tr:hover{background:#282844;cursor:pointer}.panel p{margin:10px 0}.depthrow{background-repeat:no-repeat}#tape td{padding:9px}#alerts{margin-top:14px}
+@media(max-width:800px){.split,.inputs{grid-template-columns:minmax(0,1fr)}.metrics{grid-template-columns:1fr}.metrics div{display:flex;justify-content:space-between;align-items:center}}
+.trendMetrics{grid-template-columns:repeat(6,1fr)}#trendRows tr:hover{cursor:pointer;background:#27253e}@media(max-width:960px){.trendMetrics{grid-template-columns:repeat(3,1fr)}}@media(max-width:620px){.trendMetrics{grid-template-columns:1fr 1fr}.trendMetrics div{display:block}}#tf button{padding:6px 9px}.tradeLink{font-weight:600;background:#5939a7;color:white;padding:9px 15px;border-radius:10px;text-decoration:none;white-space:nowrap}</style><link rel="stylesheet" href="spot.css"><link rel="stylesheet" href="ft.css"><link rel="stylesheet" href="lab15.css"><link rel="stylesheet" href="desk.css"><link rel="stylesheet" href="wheel.css">
+<link rel="stylesheet" href="simple17.css"><link rel="stylesheet" href="home18.css">
+<link rel="stylesheet" href="aura20.css"><header><div><div class="logo"><i></i> Yedi</div><div id="links18" role="navigation" aria-label="Sayfalar">
+<a href="#plan" aria-current="page">Planım</a><a href="#markets">Piyasalar</a><a href="#orders">İşlemler</a><a href="#tests">Test geçmişi</a></div>
+</div></header>
+<dialog id="account"><div class="row"><h2>Binance TR hesabı</h2><button id="closeAccount" aria-label="Kapat">✕</button></div><div class="controls">
+<div id="keys"><p>HMAC anahtarında yalnız okuma ve spot işlem izinlerini açın. Para çekme ve transferi kapalı tutun.</p>
+<div class="grid"><label>API Key<input id="key" type="password" autocomplete="off" spellcheck="false"></label>
+<label>Secret Key<input id="secret" type="password" autocomplete="off" spellcheck="false"></label></div>
+<button id="connect">Bağlan ve bakiyeyi oku</button>
+<small>Oturum uygulama kapanana kadar korunur.</small></div>
+<div id="connected" hidden><button id="refresh">Bakiyeyi yenile</button> <button class="secondary" id="disconnect">Bağlantıyı kes</button>
+<p id="balance"></p></div>
+<p id="accountInfo"></p></div></dialog>
+<main>
+<div id="system18" hidden role="alert"></div><div id="alert18" hidden role="alert"></div><div id="storage18" hidden role="alert"></div>
+<section id="plan" class="screen18">
+<section id="pilot17" class="card18">
+<canvas id="aura20" aria-hidden="true"></canvas>
+<div class="lead20"><div id="summary17"></div><h1 id="title17">Başlamaya hazır</h1>
+<p id="why17" role="status">Planınızı seçin ve Başlat’a basın.</p>
+<div class="buttons20"><button id="start17">Başlat</button><button id="explain20" hidden aria-expanded="false" aria-controls="reason20">Nasıl çalışır?</button></div></div>
+<div id="portfolio17"></div>
+</section>
+<section id="reason20" hidden><strong id="what20">Plan özeti</strong><p id="answer20"></p><div id="stages20"></div><a href="#tests">Test geçmişini aç →</a></section>
+<div id="settings17" class="grid18">
+<section id="automation" class="card18">
+<div class="head18"><span><svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h7m4 0h5M4 18h2m4 0h10M4 12h12m4 0h0M15 6a2 2 0 1 1-4 0 2 2 0 1 1 4 0M10 18a2 2 0 1 1-4 0 2 2 0 1 1 4 0M20 12a2 2 0 1 1-4 0 2 2 0 1 1 4 0"/></svg></span><h2>İşlem planı</h2></div>
+<div class="plan13"><label for="budget13">Yatırım bütçesi</label>
+<div class="cashField"><b>₺</b><input type="text" autocomplete="off" inputmode="decimal" maxlength="15" id="budget13" value="500"><button id="allCash13" hidden type="button" disabled>Tümü</button></div>
+<div class="row pick13"><b>Piyasalar</b><button id="selectAll13">Tümünü seç</button></div>
+<div id="checks13"></div><div id="mix20" aria-hidden="true"></div>
+<div class="split13"><b id="share13">—</b><small id="division13"></small></div><div id="planNotice"></div>
+<div hidden><select aria-label="Otomatik işlem stratejisi" id="ml"><option value="scalp">Scalping · 1 sn</option><option value="oco">Freqtrade · 5 dk + OCO</option><option value="sample">Freqtrade · SampleStrategy</option><option value="trend">Günlük trend</option><option value="breadth">Piyasa teyitli trend</option><option value="ridge">Yapay zekâ · Deneysel</option></select>
+<div class="rule13">Hedef <b class="up" id="goal"></b> · Stop <b class="down" id="stop12"></b></div></div></div>
+<div class="switch18"><label for="live17">Gerçek parayla işlem</label><input type="checkbox" role="switch" id="live17" autocomplete="off"></div>
+<small id="hint18">Kapalıyken hesabınızdan emir gönderilmez.</small>
+</section>
+<section class="card18 account18"><div class="head18"><span><svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 9V7H5a2 2 0 0 1 0-4h12v4M3 5v14a2 2 0 0 0 2 2h15v-5M21 11h-5a2 2 0 0 0 0 4h5z"/></svg></span><h2>Hesap kontrolü</h2></div>
+<div class="cash18"><div><small>Kullanılabilir bakiye</small><strong id="cash13">—</strong><small id="locked13">Hesabı bağla</small></div></div>
+<div id="info18"><div id="accountState" hidden><span>Hesap</span><b id="linked18">Bağlı değil</b></div><div><span>Piyasa verisi</span><b id="health">Bağlanıyor</b></div></div>
+<div class="actions18"><button id="status">Hesabı bağla</button><button id="check16" hidden disabled>Kontrol et</button></div>
+<small id="assist18">Analiz için hesap gerekmez.</small>
+<details id="checkDetail18" hidden><summary>Kontrol sonucu</summary><div id="test16" role="status"></div></details>
+</section>
+</div>
+<div hidden><div class="run13"><button class="primary" id="startConnect">Hesabı bağla</button><button id="arm" hidden disabled>Gerçek işlemi başlat</button><button id="halt" hidden>Durdur</button></div><p id="warning" hidden>Deneysel model geçmiş testte zarar etti. Kâr veya satış garantisi yoktur.</p></div>
+</section>
+<aside id="msg" role="status"></aside><div id="localNote" hidden>SampleStrategy stopu bilgisayarda izlenir. Borsada koruma emri yoktur. Pencereyi kapatmak veya bağlantıyı kesmek satışı durdurur. Durdur yalnız yeni alımları keser.
+<button id="resume14" hidden>Yerel satışları yeniden başlat</button></div>
+<section id="markets" class="screen18" hidden><h1>Piyasalar</h1>
+<div class="board"><section class="panel"><div class="row"><h2 id="pair">BTC / TRY</h2><div class="tools" id="tf"><button class="active">1 sn</button><button>1 dk</button><button>5 dk</button><button>15 dk</button><button>1 gün</button></div></div>
+<div class="row"><div class="price" id="price">—</div><span id="change"></span></div><div id="chart"></div>
+<div class="row"><small><span id="timeLabel">Günlük kapanışlar · UTC</span></small><small><span id="legend7"></span></small></div>
+<div id="insight"></div></section><section class="panel"><div id="wheelBox"><div id="wheel13"></div></div></section></div>
+<section class="panel markets"><div class="row"><h2>Piyasalar</h2><small>TRY · 24 saat</small></div><div id="coins"></div><small id="clock"></small></section>
+<details id="more"><summary>Emir defteri ve piyasa göstergeleri</summary><div class="page"><section class="panel"><div class="row"><h2>Emir defteri</h2><small>İlk 5 kademe</small></div>
+<div class="row line"><span class="up" id="bid">Alış —</span><span class="down" id="ask">Satış —</span></div>
+<div class="track"><div id="bar"></div></div><div class="row"><small id="bidRatio"></small><small id="askRatio"></small></div>
+<hr><div class="line">Makas <b id="spread">—</b></div><div class="line">Yanıt süresi <b id="delay">—</b></div><div class="line">Göreli hacim <b id="vol">—</b></div><div class="line">ATR / Fiyat <b id="atr">—</b></div>
+<small id="source"></small><div class="note" id="decision">Binance TR bağlantısı bekleniyor…</div></section><section class="panel"><div class="row tabs"><h2 id="dailyTitle">Günlük trend</h2><small id="dStamp"></small></div>
+<div class="metrics trendMetrics"><div><small>Trend</small><b id="dState">—</b></div><div><small>Kapanış ₺</small><b id="dClose">—</b></div><div><small>100 gün ort. ₺</small><b id="dMean">—</b></div><div><small>Ortalamaya fark</small><b id="dDistance">—</b></div><div><small>Üst bant ₺</small><b id="dTop">—</b></div><div><small>Alt bant ₺</small><b id="dLow">—</b></div></div>
+<div class="note" id="dMessage"></div><p class="muted">Günlük kapanış 100 günlük ortalamanın %3 üzerine çıkınca yukarı yön başlar. %3 altına inince biter. Gün 03.00 TSİ’de kapanır. Sayfa açıkken yön değişiminde bildirim görünür.</p>
+<div class="scroll"><table><thead><tr><th>Parite</th><th>Kapanış ₺</th><th>100 gün ort. ₺</th><th>Fark</th><th>Üst bant ₺</th><th>Alt bant ₺</th><th>Yön</th></tr></thead><tbody id="trendRows"></tbody></table></div></section>
+<section class="panel"><div class="row tabs"><h2>Piyasa tarayıcı</h2><small>1 dk kapanış · VWAP 60 dk · Hacim oranı 20 dk</small></div>
+<div class="scroll"><table><thead><tr><th>Parite</th><th>24 sa. hacim ₺</th><th>Makas</th><th>Alış payı</th><th>RSI 14</th><th>VWAP farkı</th><th>Göreli hacim</th><th>Durum</th></tr></thead><tbody id="radar"></tbody></table></div></section></div>
+<div class="page"><section class="panel"><div class="row tabs"><h2 id="depthTitle"></h2><small id="bookTime"></small></div>
+<div class="metrics" id="liquidity"></div><div class="split"><div><h3 class="up">Alış emirleri</h3><div id="bids" class="scroll"></div></div><div><h3 class="down">Satış emirleri</h3><div class="scroll" id="asks"></div></div></div>
+<small>İlk beş kademedeki miktar ve toplam TL değeri. Derinlik yanıtında zaman damgası bulunmadığından sıra numarası ve en iyi fiyatlarla tutarlılık denetlenir.</small></section>
+<section class="panel"><div class="row"><h2>Fiyat karşılaştırması</h2><small id="peerName"></small></div><div id="compare" class="scroll"></div></section></div>
+<div class="page"><section class="panel"><div class="row tabs"><h2 id="tapeTitle"></h2><button id="export">İşlemleri indir ↓</button></div>
+<div id="flows" class="metrics"></div><div id="tape" class="scroll"></div><small>Binance TR toplulaştırılmış işlem akışı. Renk, işlemi başlatan tarafı gösterir. Saatler Türkiye saatidir.</small></section></div>
+<div class="page">
+<details><summary>Tarama filtreleri ve fiyat uyarıları</summary><section class="panel"><h2>Canlı tarama eşikleri</h2><p class="muted">Bu filtreler altı paritedeki gözlem uyarılarını sınırlar. Bu filtreler otomatik emir göndermez.</p>
+<form id="prefs"><div class="inputs">
+<label>En yüksek makas (%)<input id="maxSpread" type="number" min=".001" max=".1" step=".001" required></label>
+<label>En uzun yanıt (ms)<input id="maxLag" type="number" min="200" max="5000" step="50" required></label>
+<label>En düşük alış payı (%)<input id="minRatio" type="number" min="50" max="95" required></label>
+<label>En düşük 5 kademe toplamı (₺)<input id="minDepth" type="number" min="0" max="100000000" required></label>
+<label>En yüksek borsa farkı (%)<input id="maxGap" type="number" min=".01" max=".30" step=".01" required></label>
+<label>En düşük göreli hacim (×)<input id="minVol" type="number" min="0" max="20" step=".1" required></label></div>
+<div class="row"><button class="primary">Filtreleri uygula</button><button type="button" id="reset">Varsayılana dön</button></div></form>
+<div class="note" id="saved">Makas ve derinlik her iki yönde kontrol edilir. Alış ağırlığı iki ayrı defter güncellemesinde doğrulanır. Filtreye giren parite için beş dakikada en fazla bir bildirim gösterilir.</div></section><section class="panel"><h2>Fiyat uyarısı</h2><p class="muted">Seçili paritenin doğrulanmış son işlem fiyatı eşiği geçtiğinde bu sayfada bir kez bildirim görünür.</p><form id="alertForm" class="row"><strong id="alertK"></strong><select id="direction"><option value="up">Üzerine çıkarsa</option><option value="down">Altına inerse</option></select><input id="level" type="number" min=".00000001" step="any" placeholder="TRY fiyatı" required><button>Uyarı ekle</button></form><div id="alerts"></div></section></details></div></details></section>
+<section id="orders" class="screen18" hidden><h1>İşlemler</h1>
+<section class="panel"><div class="row"><h2>Günlük risk</h2><small>Otomatik alımlar · TSİ 00.00</small></div>
+<div class="risk19"><div>Durdurma eşiği · %2<b id="limit19">—</b></div><div>Hesaplanan kayıp<b id="loss19">—</b></div><div>Kalan risk payı<b id="left19">—</b></div></div>
+<p id="reason19"></p><small>Bu eşik yeni alımları durdurur. Gerçek kayıp daha yüksek olabilir.</small></section>
+<section class="panel pnl12"><div><small>Açık K/Z · tahmini</small><strong id="open12">—</strong><small id="return12"></small></div>
+<div><small>Bugün kapanan K/Z</small><strong id="closed12">—</strong><small id="count12"></small></div>
+<div><small>En iyi alış</small><strong id="bid12">—</strong><small id="source12"></small></div>
+<div id="legs12"></div></section><section id="events13" class="panel"><div class="row"><h2>İşlem akışı</h2><small>Bu cihaz · TSİ</small></div><div class="stats13"><div>Bugün kapanan<b id="done13">—</b></div><div>Kârlı işlem oranı<b id="wins13">—</b></div><div>En iyi sonuç<b id="best13">—</b></div></div><div id="journal13"></div></section>
+<section class="panel"><div class="live13"><div class="row"><h2>İşlem durumu</h2><span id="timer13"></span></div>
+<span id="mode"></span><h3 id="portfolio"></h3>
+<div id="positions13"></div><small id="caution13">Durdur yeni alımları keser. Açık pozisyonların satış yönetimi sürer.</small></div><p id="autoInfo" role="status"></p>
+<details id="history"><summary>Emirler ve bekleme süreleri</summary><p id="autoRecord"></p>
+<button class="secondary" id="verifyAuto" hidden>Otomatik emri sorgula</button>
+<button class="secondary" id="clearAuto" hidden>Borsada elle sonuçlandırdım</button><small>Durdurmak yeni alımları keser. Mevcut emirleri iptal etmez.</small></details>
+<p id="locks14"></p><div id="diag16"><strong id="state16"></strong><small id="fees16"></small><div id="pairs16"></div><p id="last16"></p></div></section>
+<details id="audit"><summary>Hesap hareketleri ve komisyonlar</summary>
+<div class="row"><select id="pair10" aria-label="İşlem geçmişi paritesi"></select><button id="fills">Son 50 işlemi getir</button></div><p id="fees">Hesap bağlantısı gerekli.</p>
+<div class="scroll10"><table><thead><tr><th>Yerel saat</th><th>Yön</th><th>Miktar</th><th>Fiyat ₺</th><th>Tutar ₺</th><th>Komisyon</th><th>Rol</th></tr></thead><tbody id="fillRows"></tbody></table></div></details><details id="manual"><summary>Manuel limit emri ve son emir</summary><section class="panel"><div class="row"><h2>Manuel limit emri</h2><span>FOK · Tümü veya iptal</span></div>
+<div class="grid"><label>Parite<select id="coin"><option>BTC</option><option>ETH</option><option>SOL</option><option>XRP</option><option>BNB</option><option>DOGE</option></select></label>
+<label>Yön<select id="side"><option value="0">Alış</option><option value="1">Satış</option></select></label></div>
+<div class="quote" id="quote">Fiyat bekleniyor</div>
+<div class="grid"><label>Limit fiyatı (TL)<input id="limitPrice" inputmode="decimal" autocomplete="off" placeholder="Fiyat gir"></label>
+<label id="qtylabel">Miktar (coin)<input id="qty" inputmode="decimal" autocomplete="off" placeholder="Miktar gir"></label></div>
+<button class="secondary" id="copy">Güncel karşı fiyatı kullan</button><small id="filters"></small>
+<p id="total">Emir değeri —</p>
+<p>Fiyat ve miktarın tamamı hemen karşılanamazsa emir iptal olur. Alışta limit en yüksek, satışta en düşük fiyattır. Komisyon ayrıca uygulanır.</p>
+<button id="preview" disabled>Emri incele</button>
+<div id="review" hidden><h3>Gerçek emir onayı</h3><p id="summary"></p><button id="submit" class="red">Gerçek emri gönder</button> <button id="cancel" class="secondary">Vazgeç</button></div>
+</section>
+<section class="panel"><h2>Son emir</h2><p id="record">Henüz emir yok.</p><button id="query" disabled>Binance TR’den durumu sorgula</button>
+<button class="secondary" id="reconcile" hidden>Borsada kontrol ettim</button><small>Son emir referansı ve durumu bu cihazda saklanır. Bağlantı koparsa tekrar göndermeden önce borsadaki emir geçmişini kontrol et.</small></section></details>
+</section>
+<section id="tests" class="screen18" hidden>
+<section class="panel" id="compare20"><div class="row"><h2>Stratejileri karşılaştır</h2><select aria-label="Araştırma dönemi" id="period20"><option value="data15">Ocak – Kasım 2026</option><option value="data20">1 Tem – 27 Ara 2025</option></select></div>
+<small>Arşiv testi · 500 TL · 5 piyasa · Kesintisiz portföy</small>
+<div id="scenarios20"><button data-case="normal" aria-pressed="true">Standart</button><button data-case="stress" aria-pressed="false">Yüksek maliyet</button><button data-case="delay" aria-pressed="false">5 dk gecikme</button></div>
+<div id="ranking20"></div><p id="focus20"></p>
+<small>Bir stratejiye dokunarak ayrıntısını görün. Akış, Dalga ve 4 saatlik kanal yalnızca araştırmada kullanılır.</small></section>
+<div class="row"><h1>Test geçmişi</h1><button id="export18">Kayıtları indir</button></div>
+<section class="panel"><div class="row"><b id="job18">Arka plan kontrolü</b><button id="pause18">Testleri duraklat</button></div>
+<div id="track17"><div id="bar17"></div></div>
+<div class="row"><small id="date17"></small><small id="next17"></small></div><p id="verdict19"></p><div id="results17"></div></section>
+<section class="panel"><div class="row"><h2>Bu cihazdaki kayıtlar</h2><span id="count18"></span></div>
+<div id="runs18"></div><button id="older18" hidden>Daha eski kayıtlar</button></section>
+<details id="prior18"><summary>Önceki sürümlerin araştırmaları</summary><div id="previous18"></div></details>
+<details id="tools17"><summary>Ayrıntılı testler ve göstergeler</summary><details id="lab15">
+<summary>Portföy testi <span>5 dk · Gerçek piyasa geçmişi</span></summary>
+<div class="labbody">
+<div class="row"><h2>Geçmiş performans</h2><small>Yalnız analiz · Emir göndermez</small></div>
+<p id="scope15"></p>
+<div class="opts15">
+<label>Strateji<select id="strategy15"><option value="sample">SampleStrategy</option><option value="oco">SampleStrategy + OCO</option></select></label>
+<label>Dönem<select id="days15"><option value="7">7 gün</option><option value="30">30 gün</option><option value="90">90 gün</option></select></label>
+<label>Son gün · UTC<input type="date" id="end15"></label>
+<label>Komisyon (%)<input id="fee15" type="number" step="0.01" min="0" max="2" value="0.15"></label>
+<label>Kayma (%)<input id="slip15" type="number" step="0.01" min="0" max="2" value="0.05"></label>
+<button id="run15" class="primary">Testi çalıştır</button>
+<button id="cancel15" hidden>İptal</button>
+</div>
+<small>Oranlar her işlem yönü için geçerli. Tarih boşsa son kapalı mum kullanılır. OCO burada 5 dakikalık sinyalle açılır. Saniyelik scalping için emir defteri gerekir.</small>
+<p id="progress15" role="status"></p>
+<div id="result15" hidden>
+<div class="row"><b id="label15"></b><button id="csv15">İşlemleri indir ↓</button></div>
+<div id="cards15"></div>
+<div id="curve15"></div>
+<div class="row"><h3>Maliyet ve zamanlama</h3><small>Aynı veri ve başlangıç bütçesi</small></div>
+<div id="cases15"></div>
+<div id="tables15"><div id="pairs15"></div><div id="months15"></div></div>
+<p id="notes15"></p>
+</div>
+<details><summary>Varsayımlar ve sınırlar</summary><p>İlk 1.000 kapanış göstergeleri hazırlar. Sinyalden sonraki mumun açılışında işlem denenir. Bütçe eşit bölünür. Borsanın güncel kuralları geçmişe uygulanır. Alış, önceki mum hacminin %1’ini aşamaz. Komisyon TL olarak hesaplanır. Aynı mumda hedef ve stop görülürse öncelik stoptadır. OCO limitinin altında kalan satış açık bekleyebilir. Açık varlıklar son kapanıştan kayma ve satış ücreti düşülerek değerlenir. Bu tahmin, emir defterini, kısmi dolumu veya ikinci borsanın teyidini kapsamaz.</p><p>Stres testi tek yön komisyonu en az %0,30, kaymayı en az %0,15 ve girilenin en az iki katı alır. Gecikme testi gösterge sinyallerini bir mum öteler. Al ve tut kıyası tüm paritelerde eşit ağırlıklıdır ve emir adımlarını kullanmaz.</p></details>
+</div></details>
+<details id="ftPanel">
+<summary>Freqtrade · Sinyaller, risk ve geçmiş test</summary>
+<div class="ftcols">
+<section><div class="row"><h2>SampleStrategy</h2><small id="ftTime"></small></div>
+<div class="stats13"><div>RSI 14<b id="ftRsi">—</b></div><div>TEMA 9<b id="ftTema">—</b></div><div>Orta bant<b id="ftMid">—</b></div></div>
+<p>Son 5 dakikalık sinyal · <b id="ftSide">—</b></p>
+<label>Aynı anda açık pozisyon sınırı <select id="slots14"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option selected>6</option></select></label>
+<p>60 dakikada 3 zararlı stop tüm alımlara 30 dakika ara verir. Son 6 saatte en az 3 işlemde toplam getirisi negatif olan parite 30 dakika bekler. 24 saatte en az 4 işlemde birikimli getiri 3 puandan fazla gerilerse alımlar bir saat bekler.</p>
+</section>
+<section><h2>Referans testi · Tek parite</h2>
+<p>1.000 kapalı mumun ilk 200’ü göstergeleri hazırlar. Defter, kayma, miktar adımları ve koruma kilitleri modellenmez. Test emir göndermez.</p>
+<select id="ftProfile" aria-label="Geçmiş test stratejisi"><option value="sample">SampleStrategy</option><option value="oco">SampleStrategy + OCO</option></select>
+<button class="primary" id="ftTest">Testi çalıştır</button>
+<p id="ftResults" aria-live="polite"></p>
+</section>
+</div>
+</details></details></section></main>
+<div role="status" id="toast" hidden></div><script src="safety18.js"></script><script src="model.js"></script><script src="panel.js"></script><script src="stream.js"></script><script src="scalp.js"></script><script src="wheel.js"></script><script src="engine.js"></script><script src="protect.js"></script><script src="backtest.js"></script><script src="bars15.js"></script><script src="lab15.js"></script><script src="pilot17.js"></script><script src="archive18.js"></script><script src="risk19.js"></script><script src="spot.js"></script><script src="aura20.js"></script></html>

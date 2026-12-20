@@ -1,0 +1,61 @@
+body{--blue:#543ed6;background:radial-gradient(ellipse at 8% 8%,#edeaff,transparent 54%),radial-gradient(ellipse at 99% 38%,#dcf5ff,transparent 46%),#f5f6fc;min-height:100vh;background-attachment:fixed}
+header{background:#ffffffcf;backdrop-filter:blur(18px);border-bottom:1px solid #fff}
+header>div,main,#plan{max-width:1056px}header>div{height:68px}.logo{font-weight:750;letter-spacing:-1.2px}
+.logo i{background:linear-gradient(120deg,#00d5fd,#6454ff 60%,#ab4ffe)}
+
+#links18{background:#eeeef7}#links18 a[aria-current]{color:#5937d0}
+
+
+main{padding-top:20px}#plan .card18,#plan #automation{padding:21px 26px;box-shadow:0 7px 28px #372c7910;border:1px solid #fffd;background:#ffffffed}
+#plan #pilot17{position:relative;isolation:isolate;overflow:hidden;margin:0 0 18px;padding:26px 34px;border:0;border-radius:26px;background:radial-gradient(ellipse at 80% 135%,#5943bd,transparent 53%),radial-gradient(ellipse at 97% 10%,#143a68,transparent 54%),linear-gradient(124deg,#12132e,#241855 74%,#1d1e51);box-shadow:0 12px 28px #372b821d;color:#fff}
+#aura20{position:absolute;inset:0;height:100%;width:100%;z-index:-1}
+.lead20{width:62%}#plan #title17{font-size:clamp(26px,3.5vw,39px);font-weight:650;color:white;line-height:1.12;letter-spacing:-1.5px;margin:12px 0 6px}
+#plan #why17,#plan #portfolio17{font-size:14px;color:#dbdcff;line-height:1.5}#plan #portfolio17:not(:empty){padding-top:12px;width:68%}
+#plan #summary17{color:#ccceff;font-size:13px;font-weight:550;display:flex;align-items:center;gap:9px;letter-spacing:.2px}
+#summary17:before{content:"";display:block;width:8px;height:8px;border-radius:50%;background:#77dcff;box-shadow:0 0 0 4px #77dcff1a,0 0 16px #55d6ff}
+#pilot17.on17 #summary17:before{background:#5dfab8;box-shadow:0 0 0 4px #5dfab821,0 0 12px #4affb6}
+#plan:has(#live17:checked) #summary17{color:#ffdbb2}#plan:has(#live17:checked) #summary17:before{background:#ffc561;box-shadow:0 0 0 4px #ffc56127}
+.buttons20{margin-top:19px;display:flex;gap:12px;align-items:center}
+.buttons20 button{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:44px;font-size:15px;transition:transform .2s,box-shadow .2s}
+.buttons20 button:enabled:hover{transform:translateY(-2px)}
+#plan #start17{background:#fff;color:#261c5c;box-shadow:0 2px 24px #b48bff4d;font-size:16px;min-height:46px;padding:12px 26px;min-width:144px;font-weight:650}
+
+#plan #pilot17.on17 #start17{background:#ffdce8;color:#a71243}
+#explain20{border:1px solid #ffffff45;background:#ffffff12;color:#eeebff;border-radius:28px;padding:10px 19px}
+#explain20:after{content:"";width:6px;height:6px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:rotate(45deg) translateY(-2px)}
+#explain20[aria-expanded=true]:after{transform:rotate(225deg)}
+#reason20{padding:21px 26px;border-radius:20px;background:#fff;margin-bottom:16px;font-size:14px}#answer20{margin:8px 0 14px;line-height:1.55}#reason20 a{color:#5631ca;font-weight:600;text-decoration:none}
+#stages20{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}#stages20 span{background:#f1f1fb;padding:9px 14px;border-radius:10px}
+#plan .head18{margin-bottom:16px}#plan .head18 h2{font-size:21px}#plan .head18>span{color:#6849df;background:#eeeaff;padding:9px}#plan .account18 .head18>span{background:#ddfaf4;color:#088a79}
+#plan .cashField{margin:6px 0 12px;padding:5px 12px;border-radius:15px}
+#plan #allCash13,#plan #selectAll13{color:#5641ca}
+#plan #checks13 label{border-radius:12px;transition:transform .2s,background .2s;position:relative;display:flex;align-items:center;justify-content:start;padding:8px 10px}
+#checks13 label:hover{transform:translateY(-1px)}
+#plan #checks13 label:has(:checked){background:#f2f0ff;color:#37278d;border-color:#d7d1ff}
+#plan #checks13 input{order:3;margin-left:auto;accent-color:#6448da;border-radius:5px}
+.coin20{width:23px;height:23px;background:var(--coin);color:#fff;border-radius:50%;font:bold 15px/23px system-ui;text-align:center}
+#checks13 label:not(:has(:checked)) .coin20{opacity:.65}
+#mix20{height:6px;display:flex;gap:3px;margin-top:15px;border-radius:6px;overflow:hidden}
+#mix20 span{flex:1;transition:flex .35s;border-radius:5px}
+#plan .split13{padding:9px 0 14px}#plan .switch18{padding-top:12px}#plan .actions18 #status{background:#eeeaff;color:#4a2bb9}
+.cash18{background:linear-gradient(117deg,#eef3ff,#e5f7fe);position:relative;overflow:hidden}.cash18 div{position:relative}
+#plan .account18 #info18>div{padding:12px 0}
+#plan .actions18 button:hover{filter:brightness(.97)}
+#scenarios20{margin:15px 0;display:flex;gap:6px;flex-wrap:wrap}#tests #scenarios20 button[aria-pressed=true]{background:#5343cf;color:white}
+#ranking20{display:grid;gap:6px}#tests #ranking20 button{display:grid;grid-template-columns:145px 1fr 86px;align-items:center;text-align:left;gap:10px;font-size:14px;background:#f7f8fc;color:#30374f;padding:10px}
+#ranking20 i{display:block;border-radius:6px;height:10px;background:linear-gradient(90deg,#bd91f1,#fc7299)}
+#ranking20 b{text-align:right}#tests #ranking20 button[aria-pressed=true]{box-shadow:inset 0 0 0 2px #7861e5;background:#eeedff}#focus20{font-size:14px;line-height:1.65;color:#343552}
+#tests #results17{grid-template-columns:repeat(3,1fr)}
+@media(max-width:860px){.lead20{width:73%}#tests #results17{grid-template-columns:1fr 1fr}}
+@media(max-width:810px){header>div{height:auto}#plan #pilot17{padding:24px}.lead20{width:80%}#aura20{opacity:.6}}
+@media(max-width:600px){#tests #results17{grid-template-columns:1fr}#plan #pilot17{padding:20px}.lead20{width:100%}#aura20{opacity:.38}.buttons20{gap:7px}#plan #start17,#plan #explain20{font-size:14px;min-width:0;padding:10px 14px}#plan #checks13 label{padding:7px 4px;font-size:12px;gap:3px}.coin20{font-size:12px;width:17px;height:17px;line-height:17px}#tests #ranking20 button{grid-template-columns:104px 1fr 63px;font-size:12px}#plan #automation,#plan .card18{padding:18px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+
+#plan [hidden]{display:none!important}
+#plan .account18{display:flex;flex-direction:column}
+#plan .cash18{display:flex;align-items:center;flex:1;min-height:112px}
+#plan .account18 .actions18{margin-top:16px}
+#plan #assist18{text-align:center}
+#plan #start17::before{content:none}
+@media(min-width:800px){header>div{grid-template-columns:1fr auto}}

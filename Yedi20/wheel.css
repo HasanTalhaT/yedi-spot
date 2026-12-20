@@ -1,0 +1,22 @@
+#wheel13{position:relative;isolation:isolate;width:min(370px,100%);max-width:400px;aspect-ratio:1;margin:auto;container-type:inline-size;font-family:Inter,"Segoe UI",Arial,sans-serif}
+#wheel13 .w13dial{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#wheel13 .w13scan{animation:w13orbit 10s linear infinite;filter:drop-shadow(0 0 5px #32e2c5)}
+#wheel13 .w13bot{position:absolute;left:50%;top:46%;transform:translate(-50%,-50%);width:29%;height:23%;border-radius:45% 45% 46% 46% / 52% 52% 45% 45%;display:flex;align-items:center;justify-content:center;gap:19%;background:radial-gradient(ellipse at 50% 29%,white 35%,#f4f7ff 70%,#c0ccff);box-shadow:inset 0 2px 5px white,inset 0 -5px 10px #9caff958,0 8px 20px #5965db66,0 0 35px #7a7fff99,0 0 58px #ac9bff80;animation:w13float 4s ease-in-out infinite}
+#wheel13 .w13bot i{display:block;width:12%;height:34%;border-radius:100%;background:#13142a;rotate:12deg;animation:w13blink 6s ease-in-out infinite}
+#wheel13 .w13bot i+i{rotate:-12deg}
+#wheel13 button{all:unset;position:absolute;transform:translate(-50%,-6cqw);cursor:pointer;display:flex;flex-direction:column;align-items:center;width:26%;color:#18213d;line-height:1.2;text-align:center;border-radius:4cqw;font-size:3.6cqw;transition:opacity .2s}
+#wheel13 button svg{display:block;width:12cqw;height:12cqw;border-radius:50%;box-shadow:0 0 0 3px white,0 4px 12px #22325332;transition:box-shadow .18s,transform .18s}
+#wheel13 button b,#wheel13 button span{display:block;font:inherit;white-space:nowrap;text-shadow:0 0 3px white,0 0 5px white,0 0 7px white;padding:0 .6cqw;color:inherit}
+#wheel13 button b{margin-top:1.55cqw;font-weight:750;letter-spacing:.03em}
+#wheel13 button span{font-weight:550;font-size:3.15cqw;color:#4a5873;font-variant-numeric:tabular-nums}
+#wheel13 button.w13off svg{filter:grayscale(.9);opacity:.54}
+#wheel13 button.w13off{color:#758097}
+#wheel13 button:hover svg{transform:translateY(-2px)}
+#wheel13 button:focus-visible{outline:2px solid #4539e3;outline-offset:4px}
+#wheel13 button[aria-pressed=true] svg{box-shadow:0 0 0 3px white,0 0 0 5px #7667fe,0 0 20px #958dffb0}
+#wheel13 button[aria-pressed=true] b{color:#5748d7}
+#wheel13 button:disabled{cursor:default}
+@keyframes w13orbit{to{transform:rotate(-360deg)}}
+@keyframes w13float{50%{transform:translate(-50%,-54%)}}
+@keyframes w13blink{0%,43%,47%,100%{scale:1}45%{scale:1 .08}}
+@media(prefers-reduced-motion:reduce){#wheel13 *{animation:none!important;transition:none!important}}

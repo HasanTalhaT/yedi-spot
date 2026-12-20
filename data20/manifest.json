@@ -1,0 +1,72 @@
+{
+  "url": "https://api.binance.me/api/v1/klines",
+  "query": "?symbol={coin}TRY&interval=5m&limit={page_size}&endTime={inclusive_ms}",
+  "fetched_utc": "2026-12-20T16:22:57.608977+00:00",
+  "requested_start": "2025-06-27T12:40:00+00:00",
+  "start": "2025-06-27T12:40:00+00:00",
+  "end_exclusive": "2025-12-28T00:00:00+00:00",
+  "requested_per_coin": 52840,
+  "count_per_coin": 52840,
+  "fields": [
+    "open_time_ms_utc",
+    "open",
+    "high",
+    "low",
+    "close",
+    "volume_base"
+  ],
+  "interval_ms": 300000,
+  "missing_requested_ms": {
+    "BTC": [],
+    "ETH": [],
+    "SOL": [],
+    "BNB": [],
+    "XRP": [],
+    "DOGE": []
+  },
+  "policy": "No filling. Only synchronized contiguous suffix through 2025-12-27 23:55 UTC.",
+  "files": {
+    "BTC.json.gz": {
+      "symbol": "BTCTRY",
+      "count": 52840,
+      "zero_volume": 0,
+      "sha256": "955b490a6ff69e24941a11eb6f06d01083bc57c3eba657209b168fbb60b6891a",
+      "json_sha256": "00c2a1837d6fb99a8d940b698df36330423407b2c22f6543979ed98b4b516679"
+    },
+    "ETH.json.gz": {
+      "symbol": "ETHTRY",
+      "count": 52840,
+      "zero_volume": 2,
+      "sha256": "6d1223daf12341d9471bcd85ac0d024b5061f9711e0ef4d0052a616fa27958ef",
+      "json_sha256": "5bb2707f170f75b17b7fa6c367dff3e981619ddc47a01ed593711448b080833e"
+    },
+    "SOL.json.gz": {
+      "symbol": "SOLTRY",
+      "count": 52840,
+      "zero_volume": 103,
+      "sha256": "b5a8e7b9914c3461baf95a97fc1c4162704cc4fea364fd5552d0a8c151e2754b",
+      "json_sha256": "afd7fec0f7aee01f887036043aa527a68262bf31e6eba38720f339ecc9e62180"
+    },
+    "BNB.json.gz": {
+      "symbol": "BNBTRY",
+      "count": 52840,
+      "zero_volume": 110,
+      "sha256": "016bcddd002570830743ca16b3aeee5a3b4ea8b8f83c135efb0f5984e01ae31f",
+      "json_sha256": "5fca6366b98651d760a047a846e56741ee7a4b79449bc6511b496590ad57310e"
+    },
+    "XRP.json.gz": {
+      "symbol": "XRPTRY",
+      "count": 52840,
+      "zero_volume": 16,
+      "sha256": "6431f951018481a2d956909f80deb1e722273c1b4584ffd8a1daa3630f8617f0",
+      "json_sha256": "3ef69685409913f0dc92e473199b2a444fd970a2a8bfcdf8f395e889af091669"
+    },
+    "DOGE.json.gz": {
+      "symbol": "DOGETRY",
+      "count": 52840,
+      "zero_volume": 293,
+      "sha256": "fc9a124a31ce9f4746d73e1daf64dd809b9e9da17b5b9e18b9af15ae85a2eeaa",
+      "json_sha256": "e903fe2975144722200760f2911e9341d588751fdf4fcc9985059c5186daf315"
+    }
+  }
+}

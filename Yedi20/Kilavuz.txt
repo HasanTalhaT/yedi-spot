@@ -1,0 +1,43 @@
+Yedi 20.1  •  Binance TR  •  Windows 10/11 x64
+
+Kurulum
+Yedi20.1.exe dosyasını ayrı bir klasöre çıkarıp normal kullanıcı olarak çalıştırın. Bu sürüm bağımsız Windows penceresi açar. Python, Node.js veya tarayıcı eklentisi gerekmez. Arayüz, Windows'ta genellikle yüklü olan Microsoft Edge WebView2 Runtime bileşenini kullanır. Eksikse Microsoft'un resmi sayfasından Evergreen Runtime kurabilirsiniz.
+https://developer.microsoft.com/microsoft-edge/webview2/
+Dijital imza yoktur. Güvenlik uyarılarını devre dışı bırakmayın. Kaynağı doğrulayamıyorsanız çalıştırmayın. Önceki sürümü kapatmadan önce açık pozisyonları ve yerel satış takibini kontrol edin. Uygulama yalnızca kendi bilgisayarında 127.0.0.1:18749 üzerinde çalışır. Dış bağlantılara açmayın.
+
+Bağlantı
+Başkasının erişmiş olabileceği anahtarları iptal edin. Yeni Binance TR HMAC anahtarını yalnız bu cihazda kullanın. Para çekme, transfer, marjin ve vadeli işlem yetkileri vermeyin. IP adresinizi sınırlandırın. Önce salt okuma ile bakiyeyi doğrulayın. Gerçek emir için spot işlem izni gerekir. Bilgisayar saatini eşitleyin. Hesabı bağla düğmesi emir göndermez. Diğer piyasa kartlarına geçmek API oturumunu bozmaz. Aynı pencere yenilendiğinde oturum geri yüklenir, otomatik mod kapalı başlar.
+
+Uygulama API Secret değerini borsaya göndermez. HMAC imzası uygulama içinde hesaplanır. Anahtar çiftinin şifreli kopyası yerel uygulama sürecinin belleğinde, geçici oturum anahtarı WebView2 sessionStorage içinde tutulur. Bağlantıyı kesmek oturumu temizler. Uygulama kapandığında bellek kopyası kaybolur. Parola yöneticisine kaydetmeyin. Son emir kimlikleri, fiyatlar, miktarlar, kilit ve uyarılar WebView2 profilinde yerel olarak tutulur. Aynı hesapla birden fazla bot veya cihaz kullanmayın.
+
+İlk kullanım
+
+1. Planım sayfasında bütçe ve piyasaları seçin. Varsayılan 500 TL, ETH, SOL, XRP, BNB ve DOGE arasında eşit bölünür. Seçimler cihazda kalır.
+2. Başlat’a basın. Gerçek para anahtarı kapalıysa yalnız analiz yapılır. Hesap gerekmez. Koşullar sağlanmadığında beklemek normaldir. Sistem açık kaldığı sürece denetimi yeniler.
+3. Durdur, testleri ve yeni otomatik alımları durdurur. Mevcut emirler ve iletilmiş istekler borsada kalır. Açık satışları İşlemler sayfasında ve Binance TR’de kontrol edin.
+
+Hesap kontrolü
+
+Hesabı bağla ile bağlantı kurun. Kontrol et düğmesi emir vermeden hesap durumunu, saati, fiyat kaynaklarını ve mevcut emirleri sorgular. Okuma erişimi tek başına emir yetkisini kanıtlamaz. Gerçek parayla işlem seçeneği açıkken Başlat düğmesi ayrıca onay ister. Onay daha sonraki otomatik kontroller geçerse de geçerlidir. Durdurduğunuzda ve uygulamayı açtığınızda gerçek işlem izni sıfırlanır. Gerçek parayla işlem risklidir. Tarihsel testlerde stratejiler zarar etmiştir.
+
+Test geçmişi
+
+Uygulama açıldığında arka planda sadece analiz yapılır. Her 15 dakikada bir son 30 gün kontrol edilir. Test geçmişi sayfasında sonuçları inceleyebilir, JSON dosyası olarak indirebilir ve boşta çalışan testleri duraklatabilirsiniz. Başlat ile açtığınız oturumu Planım sayfasından durdurun. Uygulama kapalıyken veya bilgisayar uyurken yeni test yapılamaz. Veriler bu cihazın WebView2 profilindedir. Profil silinirse kayıtlar kaybolabilir. İndirilen dosyalarda plan tutarları ve test sonuçları yer alır. Başkalarıyla paylaşırken dikkatli olun.
+
+Diğer sayfalar
+
+Piyasalar sayfasında grafik, fiyatlar ve emir defteri bulunur. İşlemler sayfasında kâr/zarar, açık işlemler, hareketler ve manuel emirler yer alır. Test geçmişi sayfasında eski araştırmalar ve ayrıntılı manuel testler de bulunur.
+
+Açık emir varken yeni bir gerçek para oturumu başlatılamaz. Durdur mevcut emirleri iptal etmez. İletilmiş emirler sonradan gerçekleşebilir. Alıştan sonra iki bağlı satış emri kontrol edilir. Stop limiti altında alıcı bulunmazsa satış gerçekleşmeyebilir. Emir belirsizse tekrar göndermeyin. Borsada açık emirleri ve gerçekleşen işlemleri kontrol edin. Eski sürümün yerel satış takibini kapatmadan önce açık işlemlerinizi kontrol edin. Gerektiğinde Yerel satışları yeniden başlat düğmesini kullanın.
+
+Bu sürüm otomatik modda 5 dakikalık sinyal ve borsada bağlı satış kullanır. Önceki saniyelik scalping ve yerel çıkış stratejileri yeni otomatik girişlere dahil edilmedi. Ayrıntılı testler bölümündeki tekil referans testleri otomatik kararı değiştirmez. Otomatik sistemin performansını ve sınırlarını Test18.md ve Test17.md dosyalarında inceleyin.
+
+Yedi 20 • Günlük risk
+İşlemler sayfasında günlük eşik, hesaplanan zarar ve kalan risk payı görünür. Botun bu cihazda izlediği günlük kapanış zararı ve açık pozisyon zararı toplamı bütçenin %2’sine ulaşırsa gerçek moddaki yeni otomatik alımlar durur. Örneğin 500 TL için eşik 10 TL’dir. Kilit aynı profilde TSİ 00.00’a kadar kalır. Yeni günde otomatik alımın yeniden başlaması için Başlat ve gerçek işlem onayı gerekir. Satışlar veya manuel emirler bu eşikle iptal edilmez. Kayıp eşikten fazla olabilir.
+
+Test geçmişi ekranında ücret ve kayma olmadan tekrar hesaplanan getiriyi, tahmini maliyetli sonuçları ve iki ayrı 5 günlük bölümün sonuçlarını inceleyebilirsiniz. 4 saatlik kanal yalnızca araştırma içindir. V19 testleri, yöntem ve bağlantılar için Test19.md dosyasına bakın.
+
+Yedi 20 • Etkileşimli plan
+Küredeki ışıklar seçtiğiniz piyasaları temsil eder. Hareket birkaç saniye sonra kendiliğinden durur. Çalışırken Neden? düğmesi son kararı ve günlük eşiği gösterir. Hesap bağlandığında Kontrol et düğmesi görünür.
+
+Test geçmişinde iki tarih aralığını ve üç maliyet veya gecikme senaryosunu karşılaştırın. Bir satıra tıklayarak ücret, düşüş ve kapanış sayısını görün. Bu kısım sabit 500 TL arşiv çalışmasıdır. Güncel planın sonuçları alt bölümde yer alır. Akış ve Dalga da yalnızca araştırmada kullanılır. Test20.md sonuçları ve sınırlamaları açıklar.

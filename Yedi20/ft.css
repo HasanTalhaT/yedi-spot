@@ -1,0 +1,4 @@
+#ftPanel{padding:13px 16px;margin-bottom:14px}#ftPanel summary{font-size:14px;color:#4735ba;cursor:pointer;font-weight:600}
+.ftcols{display:grid;grid-template-columns:1fr 1fr;gap:24px;padding:16px 6px 0;font-size:13px}
+.ftcols p{color:#576481}.ftcols h2{margin:0}.ftcols label{color:#35405c}#ftResults,#locks14{white-space:pre-line;font-variant-numeric:tabular-nums;line-height:1.75}#locks14,#localNote{padding:12px 16px;margin-bottom:12px;font-size:13px;background:#fff0e2;color:#913e00;border-radius:14px}#localNote button{margin:5px;background:#983900;color:white}#ftTest{margin:5px 0}
+@media(max-width:900px){.ftcols{grid-template-columns:1fr}}
