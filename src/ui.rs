@@ -26,7 +26,9 @@ fn action(ui: &mut Ui, t: &str, c: Color32) -> bool {
     .clicked()
 }
 fn price(x: f64) -> String {
-    if x >= 100. {
+    if x < 0.01 {
+        format!("{x:.8}")
+    } else if x >= 100. {
         format!("{x:.2}")
     } else {
         format!("{x:.5}")
@@ -78,14 +80,14 @@ fn badge(u: &mut Ui, i: usize) {
     p.text(
         pt,
         Align2::CENTER_CENTER,
-        ["B", "E", "S", "X", "B", "D"][i],
+        &coins()[i][..1],
         FontId::proportional(14.),
         Color32::WHITE,
     );
     p.text(
         pt + vec2(22., 0.),
         Align2::LEFT_CENTER,
-        COINS[i],
+        coins()[i],
         FontId::proportional(15.),
         NAVY,
     );
@@ -102,7 +104,7 @@ fn guard_view(u: &mut Ui, p: &Plan, j: &Journal, rows: &[Row; 6]) {
             } else {
                 p.floor
             };
-            (p.entry * (1. + p.fee) - mark * (1. - p.fee)).max(0.) * p.qty
+            (p.entry * (1. + p.fee) * p.qty - mark * (1. - p.fee) * p.sell_qty).max(0.)
         })
         .sum::<f64>();
     let verified = j.positions.iter().all(|pos| pos.protected);
@@ -181,6 +183,12 @@ fn guard_view(u: &mut Ui, p: &Plan, j: &Journal, rows: &[Row; 6]) {
 }
 
 struct Desk {
+    picker: bool,
+    search: String,
+    slot: usize,
+    fit_only: bool,
+    expected: Option<([String; 6], usize)>,
+    sized: [Option<((u64, u64, u64, usize, u64, u64), Stats, Stats)>; 6],
     watch: forward::Tracker,
     slip_bp: u32,
     fee_bp: u32,
@@ -248,22 +256,67 @@ impl Desk {
         true
     }
     fn dialogs(&mut self, ctx: &Context, s: &State) {
+        if self.picker {
+            self.market_dialog(ctx, s);
+        }
         if self.account {
             Window::new("Hesap bağlantısı").anchor(Align2::CENTER_CENTER,Vec2::ZERO).resizable(false).collapsible(false).show(ctx,|u|{
  u.set_width(424.);
- u.label("Binance TR • HMAC");u.label("Para çekme ve transfer yetkisi vermeyin. İlk kontrolde salt okuma kullanın. Anahtarlar yalnız oturum belleğinde tutulur.");
- if !s.connected{
- u.label("API Key");u.add(TextEdit::singleline(&mut self.key).password(true).desired_width(413.));
- u.label("API Secret");u.add(TextEdit::singleline(&mut self.secret).password(true).desired_width(413.));
- if u.add_enabled(!s.busy&&!self.key.is_empty()&&!self.secret.is_empty(),Button::new("Bağlan ve bakiyeyi oku")).clicked(){
- let key=Secret::new(self.key.trim().into());let secret=Secret::new(self.secret.trim().into());self.key.zeroize();self.secret.zeroize();
- self.send(Cmd::Connect(key,secret));self.account=false;
+ u.label("Binance TR • HMAC • Anahtar ve gizli anahtar ayrı alanlara girilir.");
+ let wait=s.retry_at.saturating_sub(now()).div_ceil(1000);
+ let ready=s.journal_ready && !s.busy && wait==0;
+ if !s.journal_ready {
+     u.label(txt("İşlem günlüğü kullanılamıyor. Bağlantı devre dışı.",14.,RED));
+     u.label(txt(&s.msg,14.,RED));
+ } else if s.busy {
+     u.label("Hesap sorgulanıyor…");
+ } else if wait>0 {
+     u.label(txt(format!("İstek sınırı · {wait} sn bekleyin"),14.,RED));
+ } else if !s.account_error.is_empty() {
+     u.label(txt(&s.account_error,14.,RED));
+ } else if !s.msg.is_empty() {
+     u.label(txt(&s.msg,14.,DIM));
  }
- }else{
- if s.fresh(now()){u.label(format!("Kullanılabilir {:.2} TL",s.cash));}else{u.label(txt("Bakiye güncel değil. Yenileyin.",14.,RED));}
- if s.tradable{u.label(format!("Tek yön komisyon üst oranı %{:.3}",s.fee*100.));}
- if u.button("Bakiyeyi yenile").clicked(){self.send(Cmd::Refresh)}
- if u.add_enabled(s.journal.positions.is_empty(),Button::new("Bağlantıyı kes")).clicked(){self.send(Cmd::Disconnect);self.account=false}
+ {let list=markets::LIST.lock().unwrap();if !list.error.is_empty(){u.label(txt(format!("Piyasa API · {}",list.error),13.,RED));}else if list.at>0{u.label(txt("Herkese açık piyasa API’sine erişildi.",13.,GREEN));}}u.label("Para çekme ve transfer yetkisi vermeyin. İlk kontrolde salt okuma kullanın. Anahtarlar yalnız oturum belleğinde tutulur.");
+ if s.journal_ready && (!s.connected || !s.account_error.is_empty()) {
+     if !s.journal.positions.is_empty() {
+         u.label("Açık emirleri izlemek için önceki API anahtarıyla bağlanın.");
+     }
+     u.label("API Key");
+     u.add_enabled(!s.busy,TextEdit::singleline(&mut self.key).password(true).desired_width(413.));
+     u.label("API Secret");
+     u.add_enabled(!s.busy,TextEdit::singleline(&mut self.secret).password(true).desired_width(413.));
+     if u.add_enabled(ready && !self.key.trim().is_empty() && !self.secret.trim().is_empty(),Button::new("Bağlan ve bakiyeyi oku")).clicked(){
+         let key=Secret::new(self.key.trim().into());
+         let secret=Secret::new(self.secret.trim().into());
+         self.key.zeroize();
+         self.secret.zeroize();
+         self.send(Cmd::Connect(key,secret));
+     }
+ } else if !self.key.is_empty() || !self.secret.is_empty() {
+     self.key.zeroize();
+     self.secret.zeroize();
+ }
+ if s.connected {
+     if s.fresh(now()) {
+         u.label(txt(format!("Kullanılabilir {:.2} TL",s.cash),14.,GREEN));
+         if s.tradable {
+             u.label(format!("Tek yön komisyon üst oranı %{:.3}",s.fee*100.));
+         } else if s.verified_fee(now()).is_none() {
+             u.label(txt("TRY komisyonu doğrulanamadı veya %0,30 üzerinde.",14.,RED));
+         } else {
+             u.label(txt("Yeni alımlar kapalı. Hesap yetkisini kontrol edin.",14.,RED));
+         }
+     } else {
+         u.label(txt("Bakiye güncel değil. Yenileyin.",14.,RED));
+     }
+     if u.add_enabled(ready,Button::new("Bakiyeyi yenile")).clicked(){self.send(Cmd::Refresh)}
+     if u.add_enabled(!s.busy && s.journal.positions.is_empty(),Button::new("Bağlantıyı kes")).clicked(){
+         self.key.zeroize();
+         self.secret.zeroize();
+         self.send(Cmd::Disconnect);
+         self.account=false;
+     }
  }
  if u.button("Kapat").clicked(){self.key.zeroize();self.secret.zeroize();self.account=false}
  });
@@ -272,12 +325,12 @@ impl Desk {
             Window::new("Gerçek emir onayı").anchor(Align2::CENTER_CENTER,Vec2::ZERO).resizable(false).collapsible(false).show(ctx,|u|{
  u.set_width(450.);
  u.label(txt(format!("{}  ·  {:.2} TL",NAMES[self.plan.mode],self.plan.budget),21.,NAVY).strong());
- u.label(COINS.iter().enumerate().filter(|(i,_)|self.plan.on[*i]).map(|(_,c)|*c).collect::<Vec<_>>().join("  /  "));
+ u.label(coins().iter().enumerate().filter(|(i,_)|self.plan.on[*i]).map(|(_,c)|*c).collect::<Vec<_>>().join("  /  "));
  u.label(txt("Altı piyasadaki birleşik geçmiş test zararla sonuçlandı. Sermayenizi kaybedebilirsiniz.",15.,RED));
- if self.plan.mode==SCALP{u.label(txt("Scalping • Net hedef %0,15 • Stop %0,35 • Stop limiti %0,65. Hedef satışı sonrası yeni sinyal aranır. Süre sınırı yok.",14.,BLUE));}else{u.label("Hedef yaklaşık %0,26, stop %0,45.");}
+ if self.plan.mode==MICRO{u.label(txt("Mikro TL • Net hedef %0,40 • Stop %0,20 • Stop limiti %0,35. Süre sınırı yok.",14.,BLUE));}else if self.plan.mode==SCALP{u.label(txt("Scalping • Net hedef %0,40 • Stop %0,35 • Stop limiti %0,65. Hedef satışı sonrası yeni sinyal aranır. Süre sınırı yok.",14.,BLUE));}else{u.label("Hedef yaklaşık %0,26, stop %0,45.");}
  u.label("Koşullar sağlanınca otomatik limit alım ve bağlı satış gönderilir. En fazla iki pozisyon ve saatte altı alım denemesi. Satış gerçekleşmeyebilir. İşlem başına tahmini risk %0,5. İki kayıp 60 dakika mola başlatır. Günlük %2 sınırı yeni alımları keser. Durdur, açık emirleri iptal etmez. Önceki sürümde açık emir bırakmayın.");
  u.horizontal(|u|{if action(u,"Vazgeç",DIM){self.confirm=false}
- if action(u,"Gerçek parayla başlat",RED) && self.save(){self.confirm=false;self.ctrl.live.store(true,Ordering::SeqCst);self.send(Cmd::Start(self.plan.clone()));}
+ if action(u,"Gerçek parayla başlat",RED) && self.save(){self.confirm=false;self.ctrl.live.store(true,Ordering::SeqCst);self.send(Cmd::Start(self.plan.clone(),coins().map(str::to_string)));}
  });
  });
         }
@@ -317,6 +370,20 @@ impl eframe::App for Desk {
             let f = self.feed.lock().unwrap();
             (f.connected, f.status.clone(), f.rows.clone())
         };
+        if let Some((names, k)) = &self.expected {
+            if s.journal.markets.as_ref() == Some(names) {
+                self.plan.on = std::array::from_fn(|i| i == *k);
+                self.focus_coin = *k;
+                self.plan.mode = MICRO;
+                self.expected = None;
+                self.compare = Compare::default();
+                self.sized = [None; 6];
+                self.noted = [0; 6];
+                self.save();
+            } else if !s.busy && s.msg.contains("süresi dolunca") {
+                self.expected = None;
+            }
+        }
         let watch_error = self.watch.view.lock().unwrap().error.clone();
         if self.analysis && !live {
             for (k, row) in rows.iter().enumerate() {
@@ -357,7 +424,7 @@ impl eframe::App for Desk {
         } else {
             "Geçmiş alınıyor".into()
         };
-        let modal = self.account || self.confirm;
+        let modal = self.account || self.confirm || self.picker;
         if self.motion {
             self.phase += ctx.input(|i| i.stable_dt.min(0.08))
                 * if live || self.analysis { 1.5 } else { 0.77 };
@@ -392,7 +459,7 @@ u.spacing_mut().item_spacing=vec2(10.,12.);
 u.add_space(21.);let origin=u.cursor().min+vec2(x,0.);u.scope_builder(UiBuilder::new().max_rect(Rect::from_min_size(origin,vec2(width,0.))),|u|{
 u.set_width(width);
 if s.journal.positions.iter().any(|p|!p.protected){
-let names=s.journal.positions.iter().filter(|p|!p.protected).map(|p|COINS[p.k]).collect::<Vec<_>>().join(", ");
+let names=s.journal.positions.iter().filter(|p|!p.protected).map(|p|coins()[p.k]).collect::<Vec<_>>().join(", ");
 u.label(txt(format!("{names} · Koruma doğrulanamadı. Borsada alış ve stop emirlerini hemen kontrol edin."),15.,RED).strong());
 }
 if !watch_error.is_empty(){u.label(txt(&watch_error,14.,RED));}
@@ -411,29 +478,30 @@ if self.page==1{self.forward_tab=false;self.portfolio=false;self.why=false;}
 if self.page==2{
 u.label(txt("İşlemler",26.,NAVY).strong());
  guard_view(u,&self.plan,&s.journal,&rows);
- if self.plan.mode==SCALP{
+ if matches!(self.plan.mode,SCALP|MICRO){
  card(WHITE).show(u,|u|{
  u.set_width(u.available_width());
  u.label(txt("Scalping döngüsü",18.,NAVY).strong());
- u.label(txt(if !s.journal.positions.is_empty(){"Satış izleniyor • Hedef veya stop gerçekleşmeden aynı piyasaya tekrar girilmez."}else if live{"Yeni kırılım bekleniyor • Koşullar uygunsa limit alış ve bağlı satış gönderilir."}else if self.analysis{"Sinyaller izleniyor • Analiz açık, emir gönderilmez."}else{"Döngü durdu • Başlat yalnızca analizi açar."},14.,BLUE));
- u.label("Net hedef %0,15   ·   Stop %0,35   ·   Stop limiti %0,65   ·   En fazla 6 deneme/saat");
+ u.label(txt(if !s.journal.positions.is_empty(){"Satış izleniyor • Hedef veya stop gerçekleşmeden aynı piyasaya tekrar girilmez."}else if live{"Yeni sinyal bekleniyor • Koşullar uygunsa limit alış ve bağlı satış gönderilir."}else if self.analysis{"Sinyaller izleniyor • Analiz açık, emir gönderilmez."}else{"Döngü durdu • Başlat yalnızca analizi açar."},14.,BLUE));
+ u.label(if self.plan.mode==MICRO{"Net hedef %0,40   ·   Stop %0,20   ·   Stop limiti %0,35   ·   En fazla 6 deneme/saat"}else{"Net hedef %0,40   ·   Stop %0,35   ·   Stop limiti %0,65   ·   En fazla 6 deneme/saat"});
  });
  }
  if !s.journal.positions.is_empty(){
  u.label(txt(format!("Bugünkü tahmini kapanış {:+.2} TL • {} açık / bekleyen emir grubu",s.journal.pnl,s.journal.positions.len()),14.,NAVY));
- for p in &s.journal.positions{let q=rows[p.k].book;u.label(txt(format!("{}   {}",COINS[p.k],if !p.protected{"Borsadaki korumayı hemen kontrol edin!".into()}else if q.check(now()).is_ok(){format!("Bağlı satış • Tahmini açık {:+.2} TL",p.qty*(q.bid*(1.-p.fee)-p.entry*(1.+p.fee)))}else{"Anlık fiyat bekleniyor".into()}),14.,RED));}
+ for p in &s.journal.positions{let q=rows[p.k].book;u.label(txt(format!("{}   {}",coins()[p.k],if !p.protected{"Borsadaki korumayı hemen kontrol edin!".into()}else if q.check(now()).is_ok(){format!("Bağlı satış • Tahmini açık {:+.2} TL",p.sell_qty*q.bid*(1.-p.fee)-p.qty*p.entry*(1.+p.fee))}else{"Anlık fiyat bekleniyor".into()}),14.,RED));}
  }
 
 card(WHITE).show(u,|u|{u.set_width(u.available_width());u.label(txt(if s.journal.positions.is_empty(){"İzlenen açık pozisyon yok"}else{"Emir takibi etkin"},18.,NAVY).strong());
 u.label("Durdur, yeni alımları keser. Borsadaki açık emirleri iptal etmez.");
-for (i,why) in s.block.iter().enumerate(){if self.plan.on[i]&&!why.is_empty(){u.label(format!("{}    {why}",COINS[i]));}}
+for (i,why) in s.block.iter().enumerate(){if self.plan.on[i]&&!why.is_empty(){u.label(format!("{}    {why}",coins()[i]));}}
 });
-market_health(u,&self.plan,&rows,connected);
+market_health(u,&self.plan,&rows,connected);self.money_test(u,&s,&rows);
 self.history(u,&s.journal);
 }else{
 u.label(txt(if self.tests{"Test geçmişi"}else{"Piyasalar"},26.,NAVY).strong());
 u.label(txt(format!("{}    ·    {}    ·    {}",NAMES[self.plan.mode],if connected{"WebSocket bağlı"}else{&status},if self.tests{"Son üç günün hareketli testi"}else{"1 dakika"}),14.,DIM));
- for(k,row) in rows.iter().enumerate(){if self.plan.on[k]&&row.bars.len()<KEEP&&!row.history_error.is_empty(){u.label(txt(format!("{}  ·  {}",COINS[k],row.history_error),13.,RED));}}
+ for(k,row) in rows.iter().enumerate(){if self.plan.on[k]&&row.bars.len()<KEEP&&!row.history_error.is_empty(){u.label(txt(format!("{}  ·  {}",coins()[k],row.history_error),13.,RED));}}
+ if self.tests && !self.portfolio && !self.why && !self.forward_tab {self.money_test(u,&s,&rows);}
  if !self.tests{candles(u,&rows,&self.plan,&mut self.focus_coin,&mut self.span);}
  card(Color32::WHITE).show(u,|u|{
  u.set_width(u.available_width());
@@ -451,7 +519,7 @@ if u.selectable_label(!self.portfolio&&!self.why&&!self.forward_tab,"Parite test
  if self.why{why_panel(u,&self.plan,&rows,&mut self.scope_coin);return}
  if self.portfolio{self.compare.show(u,&rows,&self.plan);return}
  let w=u.available_width();
- if self.plan.mode==SCALP{u.label(txt("Scalping  •  Net hedef %0,15  •  Stop %0,35  •  Satıştan sonra yeni sinyal beklenir",13.,BLUE));}else if self.plan.mode==11{u.label(txt("Şok sonrası ilk teyit  •  Hedef %2,5  •  Stop %2  •  15 dk çıkış  •  Yalnız analiz",13.,BLUE));}else if self.plan.mode==10{u.label(txt("15 dk −%4 veya 60 dk −%6  •  Hedef %4  •  Stop %4  •  60 dk çıkış  •  Yalnız analiz",13.,BLUE));}else if self.plan.mode==9{u.label(txt("5 dk hacimli dönüş  •  1 dk kırılım  •  Hedef %1,8  •  Stop %1,4  •  180 dk çıkış  •  Yalnız analiz",13.,BLUE));}else if self.plan.mode==8{u.label(txt("Tepe takibi  •  %1,6 yükselişten sonra %0,85 geri çekilme  •  Yalnız analiz",13.,BLUE));}else if self.plan.mode==7{u.label(txt("VWAP teyitli  •  Hedef %1,2  •  Stop %1,1  •  120 dk çıkış  •  Yalnız analiz",13.,BLUE));}else if self.plan.mode>=5{u.label(txt("1 dk kapanış   •   Hedef %1,2   •   Stop %0,65   •   45 dk sonra çıkış denemesi   •   Sadece analiz",13.,BLUE));}else if !live_mode(self.plan.mode){let (goal,stop,_)=bands(self.plan.mode);u.label(txt(format!("60 dk hacim ağırlıklı ortalamaya dönüş  ·  Test hedefi %{:.1}  ·  Stop %{:.1}  ·  Canlı emir göndermez",goal*100.,stop*100.),13.,BLUE));}
+ if self.plan.mode==MICRO{u.label(txt("Mikro TL  •  Geri çekilme sonrası tepki  •  Net hedef %0,40  •  Stop %0,20",13.,BLUE));}else if self.plan.mode==SCALP{u.label(txt("Scalping  •  Net hedef %0,40  •  Stop %0,35  •  Satıştan sonra yeni sinyal beklenir",13.,BLUE));}else if self.plan.mode==11{u.label(txt("Şok sonrası ilk teyit  •  Hedef %2,5  •  Stop %2  •  15 dk çıkış  •  Yalnız analiz",13.,BLUE));}else if self.plan.mode==10{u.label(txt("15 dk −%4 veya 60 dk −%6  •  Hedef %4  •  Stop %4  •  60 dk çıkış  •  Yalnız analiz",13.,BLUE));}else if self.plan.mode==9{u.label(txt("5 dk hacimli dönüş  •  1 dk kırılım  •  Hedef %1,8  •  Stop %1,4  •  180 dk çıkış  •  Yalnız analiz",13.,BLUE));}else if self.plan.mode==8{u.label(txt("Tepe takibi  •  %1,6 yükselişten sonra %0,85 geri çekilme  •  Yalnız analiz",13.,BLUE));}else if self.plan.mode==7{u.label(txt("VWAP teyitli  •  Hedef %1,2  •  Stop %1,1  •  120 dk çıkış  •  Yalnız analiz",13.,BLUE));}else if self.plan.mode>=5{u.label(txt("1 dk kapanış   •   Hedef %1,2   •   Stop %0,65   •   45 dk sonra çıkış denemesi   •   Sadece analiz",13.,BLUE));}else if !live_mode(self.plan.mode){let (goal,stop,_)=bands(self.plan.mode);u.label(txt(format!("60 dk hacim ağırlıklı ortalamaya dönüş  ·  Test hedefi %{:.1}  ·  Stop %{:.1}  ·  Canlı emir göndermez",goal*100.,stop*100.),13.,BLUE));}
  Grid::new("market").num_columns(6).min_col_width(54.).spacing(vec2(15.,12.)).show(u,|u|{
  for label in if self.tests{["Piyasa","Mum","Kârlı / toplam","Net getiri","Düşüş","Test durumu"]}else{["Piyasa","Fiyat · TL","Son 45 dk","RSI 14","Hacim","Durum"]}{u.label(txt(label,13.,DIM).strong());}u.end_row();
  for(i,r)in rows.iter().enumerate(){if !self.plan.on[i]{continue}
@@ -526,7 +594,7 @@ pub fn run() {
         ..Default::default()
     };
     let run = eframe::run_native(
-        "Yedi 32",
+        "Yedi 34",
         opt,
         Box::new(move |cc| {
             install(&cc.egui_ctx);
@@ -542,9 +610,21 @@ pub fn run() {
             let Some(file) = lock else {
                 return Ok(Box::new(Locked) as Box<dyn eframe::App>);
             };
+            if let Ok(j) = Journal::load(&dir.join("islemler.json")) {
+                if let Some(names) = j.markets {
+                    markets::apply(names);
+                }
+            }
+            markets::start();
             let feed = start_feed();
             let ctrl = worker(feed.clone(), dir.clone());
             Ok(Box::new(Desk {
+                picker: false,
+                search: String::new(),
+                slot: 0,
+                fit_only: false,
+                expected: None,
+                sized: [None; 6],
                 watch: forward::Tracker::start(feed.clone(), dir.clone()),
                 slip_bp: 5,
                 fee_bp: 15,
@@ -599,7 +679,7 @@ fn startup_failure() {
             "Pencere açılamadı. Ekran sürücünüzü ve OpenGL desteğini kontrol edin.\0"
                 .encode_utf16()
                 .collect();
-        let title: Vec<u16> = "Yedi 32\0".encode_utf16().collect();
+        let title: Vec<u16> = "Yedi 34\0".encode_utf16().collect();
         // The UTF-16 buffers include their terminators and outlive this synchronous call.
         unsafe {
             MessageBoxW(0, msg.as_ptr(), title.as_ptr(), 16);
@@ -643,7 +723,7 @@ impl Compare {
                         ready += 1
                     }
                     if !r.error.is_empty() {
-                        u.label(txt(format!("{}   {}", COINS[k], r.error), 14., RED));
+                        u.label(txt(format!("{}   {}", coins()[k], r.error), 14., RED));
                     }
                 }
             }
@@ -922,7 +1002,7 @@ impl Desk {
         heading(&p, a, false);
         heading(&p, b, true);
         let before = (self.budget.clone(), self.plan.mode, self.plan.on);
-        let edit = !live && !s.busy;
+        let edit = !live && !s.busy && self.expected.is_none();
         text(&p, a + vec2(0., 70.), "Strateji", 14., DIM, false);
         let cr = r(a, l - 218., 51., 218., 39.);
         p.rect(
@@ -943,7 +1023,7 @@ impl Desk {
                 .width(204.)
                 .selected_text(RichText::new(NAMES[self.plan.mode]).font(font(14., true)))
                 .show_ui(u, |u| {
-                    for i in std::iter::once(SCALP).chain(0..SCALP) {
+                    for i in [MICRO, SCALP].into_iter().chain(0..SCALP) {
                         let m = &NAMES[i];
                         u.selectable_value(&mut self.plan.mode, i, *m);
                     }
@@ -952,8 +1032,10 @@ impl Desk {
         text(
             &p,
             a + vec2(0., 108.),
-            if self.plan.mode == SCALP {
-                "1 dk  ·  Net hedef %0,15  ·  Stop %0,35  ·  Tekrar tara"
+            if self.plan.mode == MICRO {
+                "1 dk  ·  Tepki  ·  Net hedef %0,40  ·  Stop %0,20"
+            } else if self.plan.mode == SCALP {
+                "1 dk  ·  Net hedef %0,40  ·  Stop %0,35  ·  Tekrar tara"
             } else if !live_mode(self.plan.mode) {
                 "1 dk kapanış  ·  Araştırma modu, emir kapalı"
             } else {
@@ -996,6 +1078,20 @@ impl Desk {
             text(&p, a + vec2(40., 182.), &self.budget, 23., NAVY, true);
         }
         text(&p, a + vec2(0., 232.), "Piyasalar", 14., DIM, false);
+        if edit
+            && button(
+                u,
+                "catalog",
+                r(a, 84., 217., 163., 30.),
+                "Tüm TRY pariteleri",
+                rgb(0xeeeaff),
+                blue,
+                9,
+            )
+        {
+            self.slot = self.plan.on.iter().position(|x| !*x).unwrap_or(0);
+            self.picker = true;
+        }
         if edit
             && button(
                 u,
@@ -1048,38 +1144,42 @@ impl Desk {
             );
             let pt = cell.left_center() + vec2(20., 0.);
             p.circle_filled(pt, 11., rgb(COLOUR[i]));
-            match i {
-                1 => {
-                    p.add(Shape::convex_polygon(
-                        vec![
-                            pt + vec2(0., -7.),
-                            pt + vec2(4., 0.),
-                            pt + vec2(0., 6.),
-                            pt - vec2(4., 0.),
-                        ],
-                        WHITE,
-                        Stroke::NONE,
-                    ));
-                    line(&p, pt - vec2(4., 0.), pt + vec2(0., 2.), 1., BLUE);
-                    line(&p, pt + vec2(0., 2.), pt + vec2(4., 0.), 1., BLUE);
-                }
-                2 => {
-                    for y in [-4., 0., 4.] {
-                        line(
-                            &p,
-                            pt + vec2(-5., y + 0.8),
-                            pt + vec2(5., y - 0.8),
-                            2.,
+            if coins()[i] != COINS[i] {
+                center(&p, pt, &coins()[i][..1], 13., WHITE);
+            } else {
+                match i {
+                    1 => {
+                        p.add(Shape::convex_polygon(
+                            vec![
+                                pt + vec2(0., -7.),
+                                pt + vec2(4., 0.),
+                                pt + vec2(0., 6.),
+                                pt - vec2(4., 0.),
+                            ],
                             WHITE,
-                        );
+                            Stroke::NONE,
+                        ));
+                        line(&p, pt - vec2(4., 0.), pt + vec2(0., 2.), 1., BLUE);
+                        line(&p, pt + vec2(0., 2.), pt + vec2(4., 0.), 1., BLUE);
                     }
+                    2 => {
+                        for y in [-4., 0., 4.] {
+                            line(
+                                &p,
+                                pt + vec2(-5., y + 0.8),
+                                pt + vec2(5., y - 0.8),
+                                2.,
+                                WHITE,
+                            );
+                        }
+                    }
+                    _ => center(&p, pt, ["₿", "", "", "×", "◇", "Ð"][i], 14., WHITE),
                 }
-                _ => center(&p, pt, ["₿", "", "", "×", "◇", "Ð"][i], 14., WHITE),
             }
             text(
                 &p,
                 pt + vec2(19., 0.),
-                COINS[i],
+                coins()[i],
                 13.5,
                 if on { rgb(0x3c299c) } else { DIM },
                 true,
@@ -1305,7 +1405,9 @@ impl Desk {
             u,
             "connect",
             r(b, 0., 396., d, 44.),
-            if s.connected {
+            if live {
+                "Hesap için önce durdurun"
+            } else if s.connected {
                 "Hesabım"
             } else {
                 "Hesabı bağla"
@@ -1314,7 +1416,6 @@ impl Desk {
             rgb(0x4a2ccd),
             13,
         ) && !live
-            && !s.busy
         {
             self.account = true
         }
@@ -1333,7 +1434,7 @@ impl Desk {
 }
 impl Desk {
     fn analysis_note(&mut self, kind: &str) {
-        let coins = COINS
+        let coins = coins()
             .iter()
             .enumerate()
             .filter(|(k, _)| self.plan.on[*k])
@@ -1510,7 +1611,7 @@ fn why_panel(u: &mut Ui, p: &Plan, rows: &[Row; 6], selected: &mut Option<usize>
         u.selectable_value(selected, None, "Tümü");
         for (k, on) in p.on.iter().enumerate() {
             if *on {
-                u.selectable_value(selected, Some(k), COINS[k]);
+                u.selectable_value(selected, Some(k), coins()[k]);
             }
         }
     });
@@ -1521,7 +1622,7 @@ fn why_panel(u: &mut Ui, p: &Plan, rows: &[Row; 6], selected: &mut Option<usize>
             continue;
         }
         if r.bars.len() != KEEP || r.bars.last().is_none_or(|x| x.t + M != now() / M * M) {
-            missing.push(COINS[k]);
+            missing.push(coins()[k]);
             continue;
         }
         let c = &r.reasons[p.mode];
@@ -1610,7 +1711,7 @@ fn why_panel(u: &mut Ui, p: &Plan, rows: &[Row; 6], selected: &mut Option<usize>
                 if !p.on[k] || selected.is_some_and(|v| v != k) {
                     continue;
                 }
-                u.label(txt(COINS[k], 14., NAVY).strong());
+                u.label(txt(coins()[k], 14., NAVY).strong());
                 u.label(if row.sig.allow(p.mode) {
                     "Sinyal var"
                 } else {
@@ -1652,7 +1753,7 @@ impl Desk {
         let mut pending = [0; 4];
         if self.observed {
             for x in &watch.entries {
-                if x.mode != self.plan.mode || !self.plan.on[x.k] {
+                if x.symbol() != coins()[x.k] || x.mode != self.plan.mode || !self.plan.on[x.k] {
                     continue;
                 }
                 selected += 1;
@@ -1686,7 +1787,7 @@ impl Desk {
                     || row.bars.last().is_none_or(|b| b.t + M != now() / M * M)
                 {
                     u.label(txt(
-                        format!("{} için güncel 4.440 mum bekleniyor.", COINS[k]),
+                        format!("{} için güncel 4.440 mum bekleniyor.", coins()[k]),
                         14.,
                         DIM,
                     ));
@@ -1934,7 +2035,7 @@ fn market_health(u: &mut Ui, plan: &Plan, rows: &[Row; 6], connected: bool) {
                 let age=if q.at==0 || q.at>t{"—".into()}else{format!("{:.1} sn",(t-q.at) as f64/1000.)};
                 let spread=if fresh && q.bid>0. && q.ask>q.bid{format!("%{:.3}",100.*(q.ask/q.bid-1.))}else{"—".into()};
                 let reason=if !connected{Err("Bağlantı bekleniyor".into())}else if !r.error.is_empty(){Err(r.error.clone())}else if r.bars.len()<KEEP{Err("Geçmiş yükleniyor".into())}else if let Err(e)=q.check(t){Err(e)}else{r.gate(plan.mode,t).map(|_|())};
-                u.label(txt(format!("{}/TRY",COINS[k]),14.,NAVY).strong());
+                u.label(txt(format!("{}/TRY",coins()[k]),14.,NAVY).strong());
                 u.label(txt(age,14.,if fresh{GREEN}else{RED}));
                 u.label(txt(spread,14.,NAVY));
                 u.label(txt(format!("{} / {KEEP}",r.bars.len()),14.,NAVY));
@@ -1945,4 +2046,155 @@ fn market_health(u: &mut Ui, plan: &Plan, rows: &[Row; 6], connected: bool) {
         });
         u.label(txt("Sinyal, alım onayı değildir. Gerçek emir için geçmiş test, maliyet ve hesap kontrolleri de gerekir.",13.,DIM));
     });
+}
+impl Desk {
+    fn market_dialog(&mut self, ctx: &Context, s: &State) {
+        Window::new("TRY piyasaları").anchor(Align2::CENTER_CENTER,Vec2::ZERO).resizable(false).collapsible(false).show(ctx,|u|{
+   u.set_width(675.);
+   let list=markets::LIST.lock().unwrap();
+   let fee=s.verified_fee(now()).unwrap_or(0.0015);
+   let fresh=now().abs_diff(list.at)<90000;
+   u.horizontal(|u|{
+    u.add(TextEdit::singleline(&mut self.search).hint_text("Coin ara").desired_width(140.));
+    u.checkbox(&mut self.fit_only,"Bütçeye uygun");
+    u.label(format!("{} piyasa · {:.2} TL · %{:.3} ücret",list.data.len(),self.plan.budget,fee*100.));
+    if u.button("Kapat").clicked(){self.picker=false;}
+   });
+   if !list.error.is_empty(){u.label(txt(&list.error,13.,RED));}
+   if list.data.is_empty(){u.label("Binance TR listesi bekleniyor…");return;}
+   let editable=s.journal_ready && !s.busy && !self.analysis && !self.ctrl.live.load(Ordering::SeqCst) && s.journal.positions.is_empty() && s.journal.until.iter().all(|&x|x<=now());
+   if !editable{u.label(txt("Değiştirmek için durdurun. Açık pozisyon ve soğuma süresi olmamalı.",13.,RED));}
+   u.horizontal(|u|{u.label("Değiştirilecek alan");for (i,c) in coins().iter().enumerate(){u.selectable_value(&mut self.slot,i,*c);}});
+   u.label(txt("Tek seç, bütçeyi tek pariteye ayırır ve Mikro TL modunu seçer. Emir göndermez.",13.,DIM));
+   u.label(txt("Ön kontrol yaklaşık 45 sn arayla yenilenir. Emir öncesi canlı fiyat ve ek testler gerekir.",13.,DIM));
+   let query=self.search.trim().to_ascii_uppercase();
+   let mut entries=vec![];
+   for (name,(rule,q)) in &list.data{
+    if !name.contains(&query){continue;}
+    let check=if fresh{preflight(rule,*q,s.journal.base(self.plan.budget),self.plan.budget,fee)}else{Err("Eski veri".into())};
+    if self.fit_only && check.is_err(){continue;}
+    let spread=if q.bid>0. && q.ask>q.bid{100.*(q.ask/q.bid-1.)}else{f64::INFINITY};
+    entries.push((name,q,spread,check));
+   }
+   entries.sort_by(|a,b|a.3.is_err().cmp(&b.3.is_err()).then(a.2.total_cmp(&b.2)));
+   u.label(txt(format!("{} sonuç  ·  Alış fiyatı   /   Makas   /   Tahmini emir tutarı",entries.len()),14.,BLUE));
+   if entries.is_empty(){u.label(txt("Eşleşme yok. Bütçe filtresini kapatıp tutarın üzerine gelerek nedeni görebilirsiniz.",13.,RED));}
+   ScrollArea::vertical().max_height(320.).show_rows(u,30.,entries.len(),|u,range|{
+    for i in range{
+     let (name,q,spread,result)=&entries[i];
+     u.horizontal(|u|{
+      u.add_sized([106.,26.],Label::new(txt(format!("{name}/TRY"),14.,NAVY).strong()));
+      u.add_sized([105.,26.],Label::new(price(q.ask)));
+      u.add_sized([74.,26.],Label::new(if spread.is_finite(){format!("%{spread:.3}")}else{"—".into()}));
+      u.add_sized([130.,26.],Label::new(match result{Ok(x)=>txt(format!("{x:.2} TL"),14.,GREEN),Err(_)=>txt("Uygun değil",14.,DIM)})).on_hover_text(result.as_ref().err().cloned().unwrap_or_default());
+      let mut names=coins().map(str::to_string);
+      let existing=names.iter().position(|x|x==*name);
+      let k=existing.unwrap_or(self.slot);
+      names[k]=name.to_string();
+      let swap=u.add_enabled(editable && existing.is_none(),Button::new("Değiştir")).clicked();
+      let single=u.add_enabled(editable,Button::new("Tek seç")).clicked();
+      if single||swap{
+        if existing.is_none(){self.send(Cmd::Markets(names.clone()));}
+        if single{
+         if existing.is_some(){self.plan.on=std::array::from_fn(|i|i==k);self.plan.mode=MICRO;self.focus_coin=k;self.save();}
+         else{self.expected=Some((names,k));}
+        }
+        self.sized=[None;6];self.compare=Compare::default();self.noted=[0;6];self.picker=false;
+      }
+     });
+    }
+   });
+  });
+    }
+    fn money_test(&mut self, u: &mut Ui, s: &State, rows: &[Row; 6]) {
+        let p = &self.plan;
+        if !matches!(p.mode, MICRO | SCALP) || !p.valid() {
+            return;
+        }
+        let fee = s.verified_fee(now()).unwrap_or(0.0015).max(0.0015);
+        let risk = s.journal.base(p.budget) * 0.005;
+        card(WHITE).show(u, |u| {
+            u.set_width(u.available_width());
+            u.label(
+                txt(
+                    format!("Bütçe testi  ·  {:.2} TL / piyasa", p.part()),
+                    18.,
+                    NAVY,
+                )
+                .strong(),
+            );
+            u.label(txt(
+                "3 gün  ·  Satış adımı ve ücret dahil  ·  Satılamayan bakiye kâr sayılmaz",
+                13.,
+                DIM,
+            ));
+            for (k, r) in rows.iter().enumerate().filter(|(i, _)| p.on[*i]) {
+                let c = coins()[k];
+                if r.bars.len() < KEEP {
+                    u.label(format!("{c} · Mumlar bekleniyor"));
+                    continue;
+                }
+                let Some(rule) = markets::rule(k) else {
+                    u.label(format!("{c} · Güncel borsa kuralları bekleniyor"));
+                    continue;
+                };
+                let key = (
+                    r.bars.last().unwrap().t,
+                    p.part().to_bits(),
+                    fee.to_bits(),
+                    p.mode,
+                    risk.to_bits(),
+                    markets::LIST.lock().unwrap().at,
+                );
+                if self.sized[k].is_none_or(|x| x.0 != key) {
+                    self.sized[k] = Some((
+                        key,
+                        sized_test(r, &rule, p, fee, 0.0005, risk),
+                        sized_test(r, &rule, p, fee, 0.0015, risk),
+                    ));
+                }
+                let (_, a, b) = self.sized[k].unwrap();
+                let status = match r.book.check(now()).and_then(|_| {
+                    preflight_mode(
+                        &rule,
+                        r.book,
+                        s.journal.base(p.budget),
+                        p.part(),
+                        fee,
+                        p.mode,
+                    )
+                }) {
+                    Err(e) => e,
+                    Ok(_) if !a.acceptable() => a.explanation().into(),
+                    Ok(_) if !b.acceptable() => format!("Stres · {}", b.explanation()),
+                    Ok(_) => "Bütçe testi geçti".into(),
+                };
+                u.horizontal_wrapped(|u| {
+                    u.label(txt(c, 14., NAVY).strong());
+                    u.label(format!(
+                        "{} / {} kârlı   {}    {:+.3} TL   /   Stres {:+.3} TL   ·   Düşüş %{:.2}",
+                        a.wins,
+                        a.n,
+                        if a.n == 0 {
+                            "—".into()
+                        } else {
+                            format!("(%{:.1})", 100. * a.wins as f64 / a.n as f64)
+                        },
+                        a.net * p.part(),
+                        b.net * p.part(),
+                        a.dd * 100.
+                    ));
+                    u.label(txt(
+                        &status,
+                        13.,
+                        if status == "Bütçe testi geçti" {
+                            GREEN
+                        } else {
+                            DIM
+                        },
+                    ));
+                });
+            }
+        });
+    }
 }

@@ -1,4 +1,4 @@
-Yedi 32 • Rust / Windows x64 • GPL-3.0-only
+Yedi 34 • Rust / Windows x64 • GPL-3.0-only
 https://www.rust-lang.org/policies/licenses
 
 

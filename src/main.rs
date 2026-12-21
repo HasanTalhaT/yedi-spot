@@ -12,6 +12,8 @@ use std::{
     thread,
     time::{Duration, SystemTime, UNIX_EPOCH},
 };
+mod markets;
+use markets::coins;
 mod diagnostic;
 mod forward;
 mod portfolio;
@@ -45,14 +47,50 @@ fn agent() -> ureq::Agent {
         .timeout(Duration::from_secs(7))
         .build()
 }
+// Each blocking HTTP worker tracks its own server-directed cooldown.
+thread_local! {
+    static HTTP_RETRY_AT: std::cell::Cell<u64> = const { std::cell::Cell::new(0) };
+}
+fn http_retry_at() -> u64 {
+    HTTP_RETRY_AT.with(|at| at.get())
+}
+fn retry_seconds(status: u16, header: Option<&str>) -> u64 {
+    header
+        .and_then(|v| v.trim().parse::<u64>().ok())
+        .filter(|&n| n > 0)
+        .unwrap_or(if status == 418 { 120 } else { 60 })
+}
+#[test]
+fn rate_limit_headers() {
+    assert_eq!(retry_seconds(418, Some(" 3600 ")), 3600);
+    assert_eq!(retry_seconds(429, Some("15")), 15);
+    assert_eq!(retry_seconds(429, Some("0")), 60);
+    assert_eq!(retry_seconds(418, Some("invalid")), 120);
+}
+#[test]
+fn http_limit_takes_priority_over_non_json_body() {
+    let response: ureq::Response = "HTTP/1.1 418 Blocked\r\nRetry-After: 7200\r\n\r\nblocked"
+        .parse()
+        .unwrap();
+    let before = now();
+    let error = json(Err(ureq::Error::Status(418, response))).unwrap_err();
+    assert!(error.contains("(418)") && error.contains("7200"));
+    assert!(http_retry_at() >= before + 7_200_000);
+    HTTP_RETRY_AT.with(|at| at.set(0));
+}
 fn json(r: Result<ureq::Response, ureq::Error>) -> Res<V> {
     let resp = match r {
         Ok(r) => r,
-        Err(ureq::Error::Status(429, _)) => {
-            return Err("İstek sınırı (429). İşlemi durdurun.".into())
+        Err(ureq::Error::Status(status @ (418 | 429), r)) => {
+            let wait = retry_seconds(status, r.header("Retry-After"));
+            let until = now().saturating_add(wait.saturating_mul(1000));
+            HTTP_RETRY_AT.with(|at| at.set(at.get().max(until)));
+            return Err(format!("İstek sınırı ({status}) · {wait} sn bekleyin"));
         }
         Err(ureq::Error::Status(_, r)) => r,
-        Err(_) => return Err("Ağ veya TLS bağlantısı kurulamadı".into()),
+        Err(ureq::Error::Transport(e)) => {
+            return Err(format!("Ağ/TLS bağlantısı kurulamadı ({:?})", e.kind()))
+        }
     };
     let status = resp.status();
     let v: V = resp
@@ -61,7 +99,9 @@ fn json(r: Result<ureq::Response, ureq::Error>) -> Res<V> {
     if v.get("code").is_some() && num(&v["code"]) != Some(0.) {
         let code = num(&v["code"]).unwrap_or(-1.) as i64;
         let msg = match code {
-            -2015 => "IP, anahtar veya yetki",
+            -2015 => "Binance TR anahtarı, IP listesi ve API okuma iznini kontrol edin",
+            -2014 => "API anahtarının biçimi hatalı",
+            -1003 => "İstek sınırı (429)",
             -1021 => "Windows saatini eşitleyin",
             -1022 => "İmza doğrulanamadı",
             -2010 => "Bakiye, fiyat veya emir koşulu",
@@ -81,6 +121,16 @@ fn main() {
 }
 #[cfg(not(windows))]
 fn main() {
+    if std::env::args().any(|x| x == "--connection33") {
+        public_diagnostics().unwrap();
+        return;
+    }
+    if std::env::args().any(|x| x == "--replay34") {
+        return feed::compare_small(None);
+    }
+    if std::env::args().any(|x| x == "--micro33") {
+        return feed::check_small();
+    }
     if std::env::args().any(|x| x == "--study31") {
         return study31::run();
     }

@@ -1,15 +1,21 @@
-# Yedi 32 • Bir dakikalık spot işlem araştırması
+# Yedi 34 • Bir dakikalık spot işlem araştırması
 
-**Deneysel sürüm. Gerçek parayla kullanımı önerilmez.** Scalping modeli 30 günlük ham testte altı piyasada da zarar etti. Canlı moddaki ek maliyet kontrolü girişleri çok sık engelleyebilir. Geçmiş test onayı gelecek getiriyi garanti etmez.
+**Deneysel sürüm. Gerçek parayla kullanımı önerilmez.** Önceki scalping modeli 30 günlük ham testte altı piyasada da zarar etti. Canlı moddaki ek maliyet kontrolü girişleri çok sık engelleyebilir. Geçmiş test onayı gelecek getiriyi garanti etmez.
 
-## Kaynaktan derleme
+## V34 • Hesap bağlantısı ve maliyet testi
 
-GitHub kaynak ZIP’i çalıştırılabilir dosya içermez. Windows’ta Rust 1.90 ve gerekli derleme araçlarıyla depo kökünde `cargo build --release --locked` komutunu çalıştırın. Uygulama `target/release/yedi.exe` olarak oluşturulur. Aşağıdaki Yedi32.exe adı hazır Windows paketi içindir. Eski Yedi20 klasörü önceki sürüme aittir.
+Yeni sürümde 48 senaryodan 39 tanesinde işlem kapanmadı, kalan 9 senaryo zarar etti. Önce yalnızca analiz kullanın. [Karşılaştırma ve sürüm notları](Test34.md)
+
+## V33 • Mikro TL
+
+**Açık emir varken eski sürüme dönmeyin.** Piyasa alanları değiştiğinde V32 ve önceki sürümler yeni coin sıralamasını okuyamaz.
+
+Planım → Tüm TRY pariteleri → Bütçeye uygun → Tek seç yoluyla küçük bütçeyi tek pariteye ayırabilirsiniz. Altı alanı değiştirebilir, seçili piyasaların geçmişini otomatik test edebilirsiniz. Bütçe testi İşlemler ve Test geçmişi ekranlarındadır. API bağlantısı, 48 karşılaştırmanın sonuçları ve kaynaklar için Test33.md dosyasına bakın.
 
 ## Windows x64
 
-1. Eski botunuzun yeni emirlerini durdurun. Borsadaki emirleri ve pozisyonları kontrol edin. V32, V31, V30, V29, V28, V27, V26, V25, V24, V23 ve V22 ile aynı yerel günlüğü kullanır. V21 ve öncesini içe aktarmaz. V32 ile işlem yaptıktan sonra eski sürümlere dönmek yeni risk kayıtlarını silebilir. İki sürümü aynı hesapta eşzamanlı çalıştırmayın.
-2. ZIP'in tamamını çıkarın. Windows 10/11 x64 üzerinde Yedi32.exe dosyasını çalıştırın. Dosya dijital imzasızdır. Güvenlik ayarlarını devre dışı bırakmayın. Grafik sürücüsünün OpenGL desteği gerekir. Rust, Go, Python, WebView2 veya yerel sunucu kurulmaz.
+1. Eski botunuzun yeni emirlerini durdurun. Borsadaki emirleri ve pozisyonları kontrol edin. V34, V33, V32, V31, V30, V29, V28, V27, V26, V25, V24, V23 ve V22 ile aynı yerel günlüğü kullanır. V21 ve öncesini içe aktarmaz. V34 ile işlem yaptıktan sonra eski sürümlere dönmek yeni risk kayıtlarını silebilir. İki sürümü aynı hesapta eşzamanlı çalıştırmayın.
+2. ZIP'in tamamını çıkarın. Windows 10/11 x64 üzerinde Yedi34.exe dosyasını çalıştırın. Dosya dijital imzasızdır. Güvenlik ayarlarını devre dışı bırakmayın. Grafik sürücüsünün OpenGL desteği gerekir. Rust, Go, Python, WebView2 veya yerel sunucu kurulmaz.
 3. Hesap bağlamadan **Başlat** düğmesini kullanın. Bütçe, seçili TRY piyasalarına kuruş düzeyinde eşit paylaştırılır. Varsayılan beş piyasa için 500 TL, piyasa başına 100 TL demektir. Aynı anda en çok iki pozisyona izin verilir. Strateji veya bütçe değişince analizi tekrar başlatın.
 4. **Test geçmişi → Parite testi** ile son üç günün sonuçlarını görün. 120 ısınma mumu ve 4.320 test mumu tamamlanana kadar bekleyin. Önce fiyatlar, ardından geçmiş yüklenir. Saatler TSİ'dir.
 5. **Durdur** yeni otomatik alımları keser. Gönderilmiş emirleri iptal etmez. Hesap bağlı ve uygulama açıkken emir izleme sürer. Borsada oluşmuş satış emirleri uygulama kapansa da kalabilir. Açık emirleri doğrudan borsada doğrulayın.
@@ -29,7 +35,7 @@ GitHub kaynak ZIP’i çalıştırılabilir dosya içermez. Windows’ta Rust 1.
 
 - Yeni kurulumda Scalping ilk sıradadır. Önceden kaydedilmiş plan değişmez. Planım ekranındaki strateji listesinden seçilebilir. Başlat analiz yapar. Canlı emirler ayrı onay gerektirir. Test32.md içindeki 30 günlük sonuçlar altı piyasada da zararlı olduğu için gerçek para önerilmez.
 - Bir dakikalık kapanışta son üç mumun tepesinin hacimle aşılması aranır. EMA 9, EMA 21 üzerinde olmalı ve EMA 21 yükselmelidir. Son 10 dakikanın en az dokuzunda işlem ve en az %0,60 aralık gerekir. Hacim son 20 mum ortalamasının en az 1,3 katı olmalıdır. RSI 78 üzeri veya tek mumda %0,40'tan hızlı yükseliş elenir.
-- Onaylı alıştan sonra %0,15 tahmini net hedef ve %0,35 stop, %0,65 stop limitiyle borsaya bağlı satış olarak gönderilir. Süreye bağlı zorunlu satış yoktur. Satış borsada gerçekleşebilir, uygulama açık pozisyonu yaklaşık altı saniyede bir sorgular. Kârla kapanış teyidinden sonraki ilk yeni dakika kapanışında aynı piyasa tekrar değerlendirilebilir. Stop veya zarar sonrası o piyasada 15 dakika beklenir.
+- Onaylı alıştan sonra %0,40 tahmini net hedef ve %0,35 stop, %0,65 stop limitiyle borsaya bağlı satış olarak gönderilir. Süreye bağlı zorunlu satış yoktur. Satış borsada gerçekleşebilir, uygulama açık pozisyonu yaklaşık altı saniyede bir sorgular. Kârla kapanış teyidinden sonraki ilk yeni dakika kapanışında aynı piyasa tekrar değerlendirilebilir. Stop veya zarar sonrası o piyasada 15 dakika beklenir.
 - İşlemler sayfasındaki Scalping döngüsü ve Piyasa kontrolü bölümleri tarama, satış takibi ve geçmiş test engellerini gösterir. Risk kuralları, en fazla iki açık pozisyon ve saatte altı deneme sınırı korunur.
 
 ### V31 değişiklikleri
@@ -117,7 +123,7 @@ Saatte en çok altı otomatik alım denemesi yapılır. Giriş FOK limit, çık�
 
 ### Kapsam ve kaynak
 
-Yedi 32 bağımsız bir Rust uygulamasıdır. V21'in beş dakikalık stratejileri, manuel emir sayfası ve eski test arşivi bu sürümde yoktur. Hummingbot'un veri sağlayıcı, strateji ve emir yöneticisi ayrımından esinlenilmiştir. Hummingbot çalıştırılmaz. Resmî borsa istemcisi değildir.
+Yedi 34 bağımsız bir Rust uygulamasıdır. V21'in beş dakikalık stratejileri, manuel emir sayfası ve eski test arşivi bu sürümde yoktur. Hummingbot'un veri sağlayıcı, strateji ve emir yöneticisi ayrımından esinlenilmiştir. Hummingbot çalıştırılmaz. Resmî borsa istemcisi değildir.
 
 - [Hummingbot Strategy V2](https://hummingbot.org/strategies/v2-strategies/)
 - [Hummingbot Position Executor](https://hummingbot.org/strategies/v2-strategies/executors/positionexecutor/)

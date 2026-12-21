@@ -23,6 +23,7 @@ impl Book {
 }
 #[derive(Default, Clone)]
 pub struct Row {
+    pub bits: Vec<u16>,
     pub bars: Vec<Bar>,
     pub book: Book,
     pub error: String,
@@ -61,6 +62,7 @@ impl Row {
         self.test = std::array::from_fn(|m| {
             replay_signals(&self.bars, m, 0.0015, 0.0005, false, 0, Some(&masks))
         });
+        self.bits = masks;
     }
     pub fn gate(&self, mode: usize, t: u64) -> Res<Bar> {
         let b = *self.bars.last().ok_or("Mum bekleniyor")?;
@@ -82,6 +84,7 @@ impl Row {
 }
 #[derive(Default)]
 pub struct Feed {
+    pub epoch: u64,
     pub rows: [Row; 6],
     pub status: String,
     pub frames: u64,
@@ -93,7 +96,7 @@ fn history(a: &ureq::Agent, k: usize) -> Res<Vec<Bar>> {
     let v = json(
         a.get(&format!(
             "https://api.binance.me/api/v1/klines?symbol={}TRY&interval=1m&limit=1000&endTime={}",
-            COINS[k],
+            coins()[k],
             end - 1
         ))
         .call(),
@@ -111,7 +114,7 @@ fn extend_history(a: &ureq::Agent, k: usize, mut bars: Vec<Bar>) -> Res<Vec<Bar>
             break;
         }
         let end = bars[0].t;
-        let v=json(a.get(&format!("https://api.binance.me/api/v1/klines?symbol={}TRY&interval=1m&limit=1000&endTime={}",COINS[k],end-1)).call())?;
+        let v=json(a.get(&format!("https://api.binance.me/api/v1/klines?symbol={}TRY&interval=1m&limit=1000&endTime={}",coins()[k],end-1)).call())?;
         let mut older = parse_bars(&v, end)?;
         require_end(&older, end)?;
         older.append(&mut bars);
@@ -135,7 +138,7 @@ fn consume(d: &mut Feed, v: &V, t: u64) -> bool {
     let Some((sym, event)) = name.split_once('@') else {
         return false;
     };
-    let Some(k) = COINS
+    let Some(k) = coins()
         .iter()
         .position(|c| sym.eq_ignore_ascii_case(&format!("{c}TRY")))
     else {
@@ -207,7 +210,8 @@ fn consume(d: &mut Feed, v: &V, t: u64) -> bool {
 }
 fn listen(feed: &Shared) -> Res<()> {
     let host = "stream-cloud.binance.tr";
-    let streams = COINS
+    let epoch = feed.lock().unwrap().epoch;
+    let streams = coins()
         .iter()
         .flat_map(|c| ["depth5@100ms", "kline_1m"].map(|s| format!("{}try@{s}", c.to_lowercase())))
         .collect::<Vec<_>>()
@@ -276,11 +280,12 @@ fn listen(feed: &Shared) -> Res<()> {
         Some(Connector::Rustls(Arc::new(tls))),
     )
     .map_err(|_| "WS · TLS veya yükseltme başarısız")?;
-    pump(feed, &mut ws)
+    pump(feed, &mut ws, epoch)
 }
 fn pump<T: std::io::Read + std::io::Write>(
     feed: &Shared,
     ws: &mut tungstenite::WebSocket<T>,
+    epoch: u64,
 ) -> Res<()> {
     let mut last = std::time::Instant::now();
     loop {
@@ -291,6 +296,9 @@ fn pump<T: std::io::Read + std::io::Write>(
             Message::Text(text) => {
                 if let Ok(v) = serde_json::from_str(&text) {
                     let mut d = feed.lock().unwrap();
+                    if d.epoch != epoch {
+                        return Err("Piyasalar değişti".into());
+                    }
                     if consume(&mut d, &v, now()) {
                         d.connected = true;
                         d.status = "WebSocket açık".into();
@@ -336,14 +344,24 @@ pub fn start_feed() -> Shared {
     let f = feed.clone();
     thread::spawn(move || {
         let a = agent();
+        let mut previous = 0;
         let mut tried = [0; 6];
         let mut last_fill = [0; 6];
         loop {
+            let epoch = f.lock().unwrap().epoch;
+            if previous != epoch {
+                tried = [0; 6];
+                last_fill = [0; 6];
+                previous = epoch;
+            }
             for k in 0..6 {
                 let t = now();
                 let boundary = t / M * M;
                 {
                     let d = f.lock().unwrap();
+                    if d.epoch != epoch {
+                        break;
+                    }
                     let r = &d.rows[k];
                     if tried[k] == boundary
                         || r.bars
@@ -368,6 +386,9 @@ pub fn start_feed() -> Shared {
                         };
                         row.refresh();
                         let mut d = f.lock().unwrap();
+                        if d.epoch != epoch {
+                            break;
+                        }
                         let r = &mut d.rows[k];
                         if r.bars
                             .last()
@@ -377,6 +398,7 @@ pub fn start_feed() -> Shared {
                             r.outcomes = row.outcomes;
                             r.sig = row.sig;
                             r.test = row.test;
+                            r.bits = row.bits;
                             r.stress = row.stress;
                             r.bars = row.bars;
                             if r.bars.len() >= KEEP {
@@ -385,12 +407,20 @@ pub fn start_feed() -> Shared {
                             r.error.clear();
                         }
                     }
-                    Err(e) => f.lock().unwrap().rows[k].error = e,
+                    Err(e) => {
+                        let mut d = f.lock().unwrap();
+                        if d.epoch == epoch {
+                            d.rows[k].error = e;
+                        }
+                    }
                 }
             }
             for k in 0..6 {
                 let b = {
                     let d = f.lock().unwrap();
+                    if d.epoch != epoch {
+                        break;
+                    }
                     let r = &d.rows[k];
                     if r.bars.is_empty()
                         || r.bars.len() >= KEEP
@@ -405,6 +435,9 @@ pub fn start_feed() -> Shared {
                     Ok(bars) => bars,
                     Err(e) => {
                         let mut d = f.lock().unwrap();
+                        if d.epoch != epoch {
+                            break;
+                        }
                         let row = &mut d.rows[k];
                         if row.bars.len() < KEEP {
                             row.history_error =
@@ -415,6 +448,9 @@ pub fn start_feed() -> Shared {
                 };
                 {
                     let mut d = f.lock().unwrap();
+                    if d.epoch != epoch {
+                        break;
+                    }
                     let r = &mut d.rows[k];
                     let end = bars.last().unwrap().t;
                     bars.extend(r.bars.iter().filter(|b| b.t > end).copied());
@@ -485,7 +521,7 @@ mod tests {
         });
         let (mut w, _) = tungstenite::connect(format!("ws://{addr}")).unwrap();
         let feed = Arc::new(Mutex::new(Feed::default()));
-        assert!(pump(&feed, &mut w).is_err());
+        assert!(pump(&feed, &mut w, 0).is_err());
         handle.join().unwrap();
         let d = feed.lock().unwrap();
         assert_eq!(d.frames, 3);
@@ -516,5 +552,89 @@ mod tests {
         assert!(row.gate(1, 120600).unwrap_err().contains("Kapanış sonrası"));
         row.book.at = 120501;
         assert!(row.gate(1, 120600).is_ok());
+    }
+}
+
+#[cfg(not(windows))]
+pub fn check_small() {
+    let a = agent();
+    let list = match markets::fetch(&a) {
+        Ok(list) => list,
+        Err(e) => {
+            eprintln!("TRY piyasaları alınamadı · {e}");
+            return;
+        }
+    };
+    eprintln!("markets {} at {}", list.data.len(), list.at);
+    for cash in [10., 15., 20., 25., 50., 100.] {
+        let mut v = list
+            .data
+            .iter()
+            .filter_map(|(name, (m, b))| {
+                preflight(m, *b, cash, cash, 0.0015)
+                    .ok()
+                    .map(|_| name.clone())
+            })
+            .collect::<Vec<_>>();
+        v.sort();
+        eprintln!("{cash} TL {} {}", v.len(), v.join(" "));
+    }
+    compare_small(Some((a, list)));
+}
+#[cfg(not(windows))]
+pub fn compare_small(source: Option<(ureq::Agent, markets::Catalog)>) {
+    let chosen = ["PEPE", "SHIB", "DOGS", "ENA", "HOT", "XRP"].map(str::to_string);
+    markets::apply(chosen);
+    println!("symbol,last_open_ms,mode,try,signals,closed,wins,open,net_tl,stress_tl,pass");
+    for (k, name) in coins().iter().enumerate() {
+        let (rule, bars): (V, Vec<Bar>) = if let Some((a, list)) = &source {
+            let Some((m, _)) = list.data.get(*name) else {
+                eprintln!("{name}/TRY listede yok · Atlandı");
+                continue;
+            };
+            let result = history(&a, k).and_then(|b| extend_history(&a, k, b));
+            let bars = match result {
+                Ok(b) => b,
+                Err(e) => {
+                    eprintln!("{name} {e}");
+                    continue;
+                }
+            };
+            (m.clone(), bars)
+        } else {
+            let path = format!("snapshot34/{name}.json");
+            serde_json::from_slice(&fs::read(path).expect("snapshot34")).unwrap()
+        };
+        let m = &rule;
+        let mut r = Row {
+            bars,
+            ..Default::default()
+        };
+        r.refresh();
+        for mode in [SCALP, MICRO] {
+            for budget in [15., 25., 50., 100.] {
+                let p = Plan {
+                    budget,
+                    mode,
+                    on: std::array::from_fn(|i| i == k),
+                };
+                let normal = sized_test(&r, m, &p, 0.0015, 0.0005, budget * 0.005);
+                let stress = sized_test(&r, m, &p, 0.0015, 0.0015, budget * 0.005);
+                println!(
+                    "{name},{},{mode},{budget},{},{},{},{},{:.6},{:.6},{}",
+                    r.bars.last().unwrap().t,
+                    r.reasons[mode].signals,
+                    normal.n,
+                    normal.wins,
+                    normal.open,
+                    normal.net * budget,
+                    stress.net * budget,
+                    normal.acceptable()
+                        && stress.acceptable()
+                        && r.test[mode].acceptable()
+                        && r.stress[mode].acceptable()
+                );
+            }
+        }
     }
 }

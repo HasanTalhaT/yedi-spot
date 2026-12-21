@@ -119,7 +119,23 @@ fn run(
             let entry = b[k][i].o * (1. + slip);
             let size = if filter == 3 {
                 // Eligibility sensitivity using a fixed exchange step snapshot.
-                let step = [0.00001, 0.0001, 0.001, 0.1, 0.001, 1.][k];
+                let step = if coins()[k] == COINS[k] {
+                    [0.00001, 0.0001, 0.001, 0.1, 0.001, 1.][k]
+                } else if let Some(step) = markets::rule(k)
+                    .and_then(|v| {
+                        v["filters"]
+                            .as_array()?
+                            .iter()
+                            .find(|x| x["filterType"] == "LOT_SIZE")
+                            .and_then(|x| num(&x["stepSize"]))
+                    })
+                    .filter(|n| *n > 0.)
+                {
+                    step
+                } else {
+                    r.skipped += 1;
+                    continue;
+                };
                 let lots = (size / entry / step).floor();
                 let sell = (lots * (1. - fee)).floor();
                 if sell < lots * 0.98 || sell * step * entry * (1. - bands(p.mode).2) < 10. {
@@ -167,7 +183,7 @@ fn run(
                     r.pauses += usize::from(j.pause_until > before);
                     next[k] = t + if x.hit {
                         16 * M
-                    } else if p.mode == SCALP {
+                    } else if matches!(p.mode, SCALP | MICRO) {
                         M
                     } else {
                         2 * M

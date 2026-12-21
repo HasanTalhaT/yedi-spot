@@ -275,7 +275,7 @@ pub fn candles(u: &mut Ui, rows: &[Row; 6], plan: &Plan, idx: &mut usize, len: &
     card(WHITE).show(u,|u|{
  u.set_width(u.available_width());
  u.horizontal(|u|{
- for k in 0..6{if plan.on[k]{u.selectable_value(idx,k,COINS[k]);}}
+ for k in 0..6{if plan.on[k]{u.selectable_value(idx,k,coins()[k]);}}
  u.with_layout(Layout::right_to_left(Align::Center),|u|{for (n,label) in [(180,"3 saat"),(60,"1 saat"),(30,"30 dk")]{u.selectable_value(len,n,label);}});
  });
  let bars=&rows[*idx].bars;
@@ -301,6 +301,6 @@ pub fn candles(u: &mut Ui, rows: &[Row; 6], plan: &Plan, idx: &mut usize, len: &
  let vh=22.*(b.v/vmax)as f32;
  p.rect_filled(r(pos2(x,chart.bottom()),-dx*0.325,-vh,dx*0.65,vh),1,col.gamma_multiply(0.3));
  }
- let b=bars[chosen];text(p,chart.left_top()+vec2(0.,8.),format!("{}/TRY    {:02}.{:02} TSİ      Açılış  {}     Yüksek  {}     Düşük  {}     Kapanış  {}",COINS[*idx],(b.t/3600000+3)%24,b.t/M%60,price(b.o),price(b.h),price(b.l),price(b.c)),13.,NAVY,true);
+ let b=bars[chosen];text(p,chart.left_top()+vec2(0.,8.),format!("{}/TRY    {:02}.{:02} TSİ      Açılış  {}     Yüksek  {}     Düşük  {}     Kapanış  {}",coins()[*idx],(b.t/3600000+3)%24,b.t/M%60,price(b.o),price(b.h),price(b.l),price(b.c)),13.,NAVY,true);
  });
 }

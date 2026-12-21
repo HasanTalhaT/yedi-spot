@@ -3,11 +3,12 @@ pub const M: u64 = 60000;
 pub const TARGET: f64 = 0.0026;
 pub const STOP: f64 = 0.0045;
 pub const FLOOR: f64 = 0.009;
+pub const MICRO: usize = 13;
 pub const SCALP: usize = 12;
 pub fn live_mode(m: usize) -> bool {
-    m < 3 || m == SCALP
+    m < 3 || matches!(m, SCALP | MICRO)
 }
-pub const NAMES: [&str; 13] = [
+pub const NAMES: [&str; 14] = [
     "Birleşik",
     "Mikro trend",
     "Momentum",
@@ -21,10 +22,12 @@ pub const NAMES: [&str; 13] = [
     "Şok dönüşü",
     "Teyitli tepki",
     "Scalping · Kâr al",
+    "Mikro TL · Tepki",
 ];
 pub fn bands(mode: usize) -> (f64, f64, f64) {
     match mode {
-        SCALP => (0.0015, 0.0035, 0.0065),
+        MICRO => (0.004, 0.002, 0.0035),
+        SCALP => (0.004, 0.0035, 0.0065),
         11 => (0.025, 0.02, 0.02),
         10 => (0.04, 0.04, 0.04),
         9 => (0.018, 0.014, 0.019),
@@ -35,7 +38,7 @@ pub fn bands(mode: usize) -> (f64, f64, f64) {
         _ => (TARGET, STOP, FLOOR),
     }
 }
-#[derive(Clone, Copy, Debug, Default)]
+#[derive(Clone, Copy, Debug, Default, Serialize, Deserialize)]
 pub struct Bar {
     pub t: u64,
     pub o: f64,
@@ -88,6 +91,7 @@ pub fn parse_bars(v: &V, end: u64) -> Res<Vec<Bar>> {
 }
 #[derive(Clone, Copy, Default, Debug)]
 pub struct Signal {
+    pub micro: &'static str,
     pub scalp: &'static str,
     pub bounce: &'static str,
     pub shock: &'static str,
@@ -109,6 +113,7 @@ impl Signal {
             1 => self.trend,
             2 => self.momentum,
             3 | 4 | 8 => self.recovery,
+            MICRO => self.micro == "Tepki onaylandı",
             SCALP => self.scalp == "Hacimli kırılım",
             11 => self.bounce == "Tepki teyit edildi",
             10 => self.shock == "Şok eşiği aşıldı",
@@ -119,6 +124,9 @@ impl Signal {
         }
     }
     pub fn label(self, m: usize) -> &'static str {
+        if m == MICRO {
+            return self.micro;
+        }
         if m == SCALP {
             return self.scalp;
         }
@@ -195,6 +203,7 @@ pub fn bounce(b: &[Bar]) -> &'static str {
 }
 pub fn signal(b: &[Bar]) -> Signal {
     let mut s = Signal::default();
+    s.micro = "120 kapanış bekleniyor";
     s.scalp = "120 kapanış bekleniyor";
     s.shock = shock(b);
     s.bounce = bounce(b);
@@ -248,6 +257,33 @@ pub fn signal(b: &[Bar]) -> Signal {
         "Hareket aşırı hızlı"
     } else {
         "Hacimli kırılım"
+    };
+    // Five-bar stochastic reversal after a dip below the EMA of prior lows.
+    let k = |i: usize| {
+        let slice = &b[i - 4..=i];
+        let hi = slice.iter().map(|x| x.h).fold(0., f64::max);
+        let lo = slice.iter().map(|x| x.l).fold(f64::INFINITY, f64::min);
+        if hi > lo {
+            (b[i].c - lo) / (hi - lo)
+        } else {
+            0.5
+        }
+    };
+    let ema = b[99..118]
+        .iter()
+        .fold(b[98].l, |avg, x| avg + (x.l - avg) / 3.);
+    s.micro = if recent.iter().filter(|x| x.v > 0.).count() < 9 || s.volume < 1.2 {
+        "Hacim düşük"
+    } else if top / bottom < 1.007 {
+        "10 dk aralık %0,70 altında"
+    } else if p.l >= ema || k(118) > 0.25 {
+        "Geri çekilme bekleniyor"
+    } else if a.c <= a.o || a.c <= p.c || k(119) < 0.40 {
+        "Tepki bekleniyor"
+    } else if a.c > p.c * 1.004 || slow < base * 0.996 {
+        "Hareket çok sert"
+    } else {
+        "Tepki onaylandı"
     };
     let swing = &b[59..119];
     // Use only the 60 preceding closes. Current candle is a confirmation, not part of the baseline.
@@ -440,7 +476,7 @@ pub fn replay_signals(
             next = bar.t
                 + if triggered {
                     16 * M
-                } else if mode == SCALP {
+                } else if matches!(mode, SCALP | MICRO) {
                     M
                 } else {
                     2 * M
@@ -884,7 +920,7 @@ fn scalp_cycles_and_stops_have_priority() {
     let replay = |b: &[Bar]| replay_signals(b, SCALP, 0.0015, 0., false, 0, Some(&masks));
     let r = replay(&b);
     assert_eq!((r.n, r.wins), (2, 2));
-    assert!((r.net - 1.0015f64.powi(2) + 1.).abs() < 1e-9);
+    assert!((r.net - 1.004f64.powi(2) + 1.).abs() < 1e-9);
     b[120].l = 99.5;
     let loss = replay(&b);
     assert_eq!((loss.n, loss.wins), (1, 0));

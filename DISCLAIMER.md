@@ -1,6 +1,6 @@
 # Risk bildirimi ve sorumluluk reddi
 
-**Yedi 32** araştırma, eğitim ve yazılım denemeleri için sunulur. Yazılımın ürettiği sinyaller, bütçe örnekleri, ekran görüntüleri ve test sonuçları kişisel yatırım tavsiyesi, yatırım danışmanlığı, getiri taahhüdü veya alım satım çağrısı oluşturmaz.
+**Yedi 34** araştırma, eğitim ve yazılım denemeleri için sunulur. Yazılımın ürettiği sinyaller, bütçe örnekleri, ekran görüntüleri ve test sonuçları kişisel yatırım tavsiyesi, yatırım danışmanlığı, getiri taahhüdü veya alım satım çağrısı oluşturmaz.
 
 ## Gerçek para riski
 

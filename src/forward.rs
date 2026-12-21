@@ -44,8 +44,15 @@ pub enum Point {
     Missing,
     Seen(u64, f64),
 }
+impl Sample {
+    pub fn symbol(&self) -> &str {
+        self.symbol.as_deref().unwrap_or(COINS[self.k])
+    }
+}
 #[derive(Serialize, Deserialize)]
 pub struct Sample {
+    #[serde(default)]
+    pub symbol: Option<String>,
     pub k: usize,
     pub mode: usize,
     pub candle: u64,
@@ -130,7 +137,11 @@ impl Watch {
     }
     fn tick(&mut self, rows: &[Row; 6], plan: Option<&Plan>, online: bool, t: u64) {
         for x in &mut self.entries {
-            let q = rows[x.k].book;
+            let q = if x.symbol() == coins()[x.k] {
+                rows[x.k].book
+            } else {
+                Book::default()
+            };
             for (idx, &m) in WINDOWS.iter().enumerate() {
                 if !matches!(x.marks[idx], Point::Waiting) {
                     continue;
@@ -164,15 +175,13 @@ impl Watch {
             {
                 continue;
             }
-            if self
-                .entries
-                .iter()
-                .rev()
-                .any(|x| x.candle == b.t && x.mode == p.mode && x.k == k)
-            {
+            if self.entries.iter().rev().any(|x| {
+                x.candle == b.t && x.mode == p.mode && x.k == k && x.symbol() == coins()[k]
+            }) {
                 continue;
             }
             self.entries.push(Sample {
+                symbol: Some(coins()[k].into()),
                 k,
                 mode: p.mode,
                 candle: b.t,
@@ -209,7 +218,7 @@ impl Watch {
                 };
                 csv.push_str(&format!(
                     "{};{};{};{};{};{m};{data}\r\n",
-                    COINS[x.k],
+                    x.symbol(),
                     NAMES[x.mode],
                     x.candle,
                     x.ts,
@@ -486,6 +495,7 @@ mod independent {
         fs::create_dir(&dir).unwrap();
         let mut w = Watch::default();
         w.entries.push(Sample {
+            symbol: None,
             k: 0,
             mode: 0,
             candle: now() - 2 * M,

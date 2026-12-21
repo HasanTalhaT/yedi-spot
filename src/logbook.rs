@@ -17,7 +17,10 @@ impl Event {
         Self {
             ts: now(),
             kind: kind.into(),
-            market: k.and_then(|k| COINS.get(k)).unwrap_or(&"").to_string(),
+            market: k
+                .and_then(|k| coins().get(k).copied())
+                .unwrap_or("")
+                .to_string(),
             strategy: mode.and_then(|m| NAMES.get(m)).unwrap_or(&"").to_string(),
             detail: detail.into(),
             ..Default::default()

@@ -61,13 +61,23 @@ pub struct Position {
     pub id: String,
     pub entry: f64,
     pub qty: f64,
+    // Minimum planned coverage until both OCO legs confirm the actual quantity.
+    #[serde(default)]
+    pub sell_qty: f64,
     pub floor: f64,
     pub fee: f64,
     pub protected: bool,
 }
+impl Position {
+    fn loss_at(&self, price: f64) -> f64 {
+        let cost = self.qty * self.entry * (1. + self.fee);
+        (cost - self.sell_qty * price * (1. - self.fee)).max(0.)
+    }
+}
 #[derive(Clone, Default, Serialize, Deserialize)]
 #[serde(default)]
 pub struct Journal {
+    pub markets: Option<[String; 6]>,
     pub events: crate::logbook::History,
     pub streak: u8,
     pub pause_until: u64,
@@ -101,7 +111,7 @@ impl Journal {
     fn save(&self, path: &PathBuf) -> Res<()> {
         atomic_save(path, self).map_err(|e| format!("Günlük kaydedilemedi · {e}"))
     }
-    fn load(path: &PathBuf) -> Res<Self> {
+    pub(crate) fn load(path: &PathBuf) -> Res<Self> {
         let data = match fs::read(path) {
             Ok(bytes) => bytes,
             Err(e) if e.kind() == std::io::ErrorKind::NotFound => {
@@ -132,7 +142,11 @@ impl Journal {
         )?;
         let mut j: Self = serde_json::from_slice(&data).map_err(|_| err)?;
         require(
-            j.positions.len() <= 2 && j.streak < 2 && j.risk_base >= 0. && j.peak >= 0.,
+            j.markets.as_ref().is_none_or(markets::valid)
+                && j.positions.len() <= 2
+                && j.streak < 2
+                && j.risk_base >= 0.
+                && j.peak >= 0.,
             err,
         )?;
         if !j.positions.is_empty() {
@@ -143,7 +157,7 @@ impl Journal {
         }
         for (i, p) in j.positions.iter().enumerate() {
             require(
-                p.k < COINS.len()
+                p.k < coins().len()
                     && !p.id.is_empty()
                     && p.id.bytes().all(|c| c.is_ascii_alphanumeric())
                     && p.entry > p.floor
@@ -151,6 +165,7 @@ impl Journal {
                     && p.entry < 1e11
                     && units(p.qty) > 0
                     && p.qty < 1e11
+                    && (0.0..=p.qty).contains(&p.sell_qty)
                     && (0.0..=0.003).contains(&p.fee)
                     && j.positions[..i].iter().all(|q| p.k != q.k && p.id != q.id),
                 err,
@@ -238,7 +253,7 @@ impl Journal {
             require(p.protected, "Emir doğrulanamadı. Borsayı kontrol edin.")?;
             let q = f.rows[p.k].book;
             q.check(now())?;
-            risk += (p.entry * (1. + p.fee) - p.floor.min(q.bid) * (1. - p.fee)).max(0.) * p.qty;
+            risk += p.loss_at(p.floor.min(q.bid));
         }
         Ok(risk)
     }
@@ -260,6 +275,8 @@ impl Journal {
 pub struct State {
     pub journal_ready: bool,
     pub connected: bool,
+    pub account_error: String,
+    pub retry_at: u64,
     pub tradable: bool,
     pub busy: bool,
     pub cash: f64,
@@ -271,6 +288,16 @@ pub struct State {
     pub exits_checked: u64,
 }
 impl State {
+    fn exits_fresh(&self, t: u64, staged: Option<&str>) -> bool {
+        self.journal.positions.iter().all(|p| {
+            staged == Some(p.id.as_str())
+                || (p.protected
+                    && p.sell_qty > 0.
+                    && self.exits_checked > 0
+                    && self.exits_checked <= t
+                    && t - self.exits_checked <= 30_000)
+        })
+    }
     pub fn fresh(&self, t: u64) -> bool {
         self.connected && self.last > 0 && self.last <= t && t - self.last <= 45000
     }
@@ -279,10 +306,11 @@ impl State {
     }
 }
 pub enum Cmd {
+    Markets([String; 6]),
     Note(Event),
     Connect(Secret, Secret),
     Disconnect,
-    Start(Plan),
+    Start(Plan, [String; 6]),
     Stop,
     Refresh,
 }
@@ -291,7 +319,23 @@ pub struct Control {
     pub tx: mpsc::Sender<Cmd>,
     pub live: Arc<AtomicBool>,
 }
+fn rate_limited(error: &str) -> bool {
+    error.contains("(429)") || error.contains("HTTP 429") || error.contains("(418)")
+}
+fn clock_delta(start: u64, end: u64, server: u64) -> Res<i64> {
+    require(
+        end >= start && end - start < 1800,
+        "Sunucu gecikmesi yüksek. Ağı kontrol edin",
+    )?;
+    let mid = start + (end - start) / 2;
+    require(
+        server.abs_diff(mid) <= 60000,
+        "Windows tarih ve saatini eşitleyin",
+    )?;
+    Ok(server as i64 - mid as i64)
+}
 struct Api {
+    offset: std::cell::Cell<i64>,
     a: ureq::Agent,
     key: Secret,
     secret: Secret,
@@ -305,21 +349,31 @@ impl Api {
         )
     }
     fn clock(&self) -> Res<()> {
-        let t = now();
-        let server = self.public("common/time")?["timestamp"]
-            .as_u64()
-            .ok_or("Saat okunamadı")?;
-        require(
-            now().saturating_sub(t) < 2500 && server.abs_diff((t + now()) / 2) < 1200,
-            "Saat sapması veya yüksek gecikme",
-        )
+        let mut last = String::new();
+        for _ in 0..3 {
+            let start = now();
+            match self.public("common/time").and_then(|v| {
+                let ts = num(&v["timestamp"])
+                    .or_else(|| num(&v["data"]["serverTime"]))
+                    .ok_or("Saat alanı eksik")?;
+                clock_delta(start, now(), ts as u64)
+            }) {
+                Ok(delta) => {
+                    self.offset.set(delta);
+                    return Ok(());
+                }
+                Err(e) if rate_limited(&e) => return Err(e),
+                Err(e) => last = e,
+            }
+        }
+        Err(format!("Binance TR saat kontrolü · {last}"))
     }
     fn req(&self, post: bool, path: &str, params: &str) -> Res<V> {
         let payload = format!(
             "{}{}recvWindow=5000&timestamp={}",
             params,
             if params.is_empty() { "" } else { "&" },
-            now()
+            now().saturating_add_signed(self.offset.get())
         );
         let mut mac = Hmac::<Sha256>::new_from_slice(self.secret.as_bytes())
             .map_err(|_| "İmza oluşturulamadı")?;
@@ -339,28 +393,60 @@ impl Api {
                 .call()
         };
         let v = json(response)?;
-        require(v["code"] == 0 && !v["data"].is_null(), "Emir yanıtı eksik")?;
+        require(
+            num(&v["code"]) == Some(0.) && !v["data"].is_null(),
+            "İmzalı yanıt eksik",
+        )?;
         Ok(v["data"].clone())
     }
     fn account(&self, s: &mut State) -> Res<V> {
         s.last = 0;
         s.tradable = false;
-        let d = self.req(false, "account/spot", "")?;
-        s.cash = balance(&d, "TRY")?;
-        s.fee = num(&d["fiatMakerCommission"])
-            .zip(num(&d["fiatTakerCommission"]))
-            .filter(|(m, t)| *m >= 0. && *t >= 0.)
-            .map(|(m, t)| m.max(t))
-            .unwrap_or(1.);
-        s.tradable = (num(&d["canTrade"]) == Some(1.) || d["canTrade"] == true) && s.fee <= 0.003;
-        s.connected = true;
-        s.last = now();
+        let result = self.read_account(s);
+        if let Err(e) = &result {
+            s.account_error = e.clone();
+        }
+        result
+    }
+    fn read_account(&self, s: &mut State) -> Res<V> {
+        let read = || self.req(false, "account/spot", "");
+        let d = match read() {
+            Err(e) if e.contains("(-1021)") => {
+                self.clock()?;
+                read()
+            }
+            r => r,
+        }
+        .map_err(|e| format!("Binance TR hesap okuma · {e}"))?;
+        parse_account(&d, s)?;
         Ok(d)
     }
+}
+fn parse_account(d: &V, s: &mut State) -> Res<()> {
+    s.tradable = false;
+    s.last = 0;
+    s.cash = balance(&d, "TRY")?;
+    s.fee = num(&d["fiatMakerCommission"])
+        .zip(num(&d["fiatTakerCommission"]))
+        .filter(|(m, t)| *m >= 0. && *t >= 0.)
+        .map(|(m, t)| m.max(t))
+        .unwrap_or(1.);
+    s.tradable = (num(&d["canTrade"]) == Some(1.) || d["canTrade"] == true) && s.fee <= 0.003;
+    if !s.account_error.is_empty()
+        && (s.msg == s.account_error || s.msg == format!("Hesap · {}", s.account_error))
+    {
+        s.msg = "Hesap bağlantısı yenilendi.".into();
+    }
+    s.account_error.clear();
+    s.connected = true;
+    s.last = now();
+    Ok(())
+}
+impl Api {
     fn detail(&self, id: &str, k: usize, side: i32) -> Res<V> {
         let v = self.req(false, "orders/detail", &format!("clientId={id}"))?;
         require(
-            v["symbol"] == format!("{}_TRY", COINS[k])
+            v["symbol"] == format!("{}_TRY", coins()[k])
                 && v["clientId"] == id
                 && num(&v["side"]) == Some(side as f64),
             "Emir kimliği doğrulanamadı",
@@ -383,10 +469,11 @@ impl Api {
             )?;
             val(&q["askPx"])
         };
-        let p = if k == 4 {
-            ticker("BNB-USDT")? * ticker("USDT-TRY")?
-        } else {
-            ticker(&format!("{}-TRY", COINS[k]))?
+        let coin = coins()[k];
+        let p = match ticker(&format!("{coin}-TRY")) {
+            Ok(p) => p,
+            Err(e) if rate_limited(&e) || coin == "USDT" => return Err(e),
+            Err(_) => ticker(&format!("{coin}-USDT"))? * ticker("USDT-TRY")?,
         };
         require(
             (p / ask - 1.).abs() <= 0.003,
@@ -457,7 +544,16 @@ fn quote_mode(m: &V, q: Book, part: f64, fee: f64, risk: f64, mode: usize) -> Re
         "Fiyat adımı uygun değil",
     )?;
     let fr = (fee * S as f64).ceil() as i128;
-    let floor = px * (if mode == SCALP { 9935 } else { 9910 }) / 10000 / tick * tick;
+    let floor =
+        px * (if mode == MICRO {
+            9965
+        } else if mode == SCALP {
+            9935
+        } else {
+            9910
+        }) / 10000
+            / tick
+            * tick;
     let loss_per_unit = q.ask * (1. + fee) - real(floor) * (1. - fee);
     require(
         risk.is_finite() && risk > 0. && loss_per_unit > 0.,
@@ -465,17 +561,52 @@ fn quote_mode(m: &V, q: Book, part: f64, fee: f64, risk: f64, mode: usize) -> Re
     )?;
     let risk_qty = units((risk / loss_per_unit).min(part / q.ask)) / step * step;
     let qty = risk_qty.min(units(part) * S / (S + fr) * S / px / step * step);
+    // Reserve the unsold fraction as well as both commissions. Dropping
+    // the quantity one step at a time can be very expensive for small tokens.
+    let mut qty = if mode == MICRO {
+        qty.min(units(q.aq.min(q.bq)) / step * step)
+            .min(int(&lot["maxQty"])? / step * step)
+    } else {
+        qty
+    };
+    if matches!(mode, SCALP | MICRO) {
+        for _ in 0..20 {
+            let sell = qty * (S - fr) / S / step * step;
+            let excess =
+                real(qty) * q.ask * (1. + fee) - real(sell) * real(floor) * (1. - fee) - risk;
+            if excess <= 1e-8 {
+                break;
+            }
+            let slope = loss_per_unit + real(floor) * fee * (1. - fee);
+            let cut = (excess / slope / real(step)).ceil().max(1.) as i128;
+            qty = (qty - cut * step).max(0);
+        }
+    }
     let sell = qty * (S - fr) / S / step * step;
+    require(
+        real(qty) * q.ask * (1. + fee) - real(sell) * real(floor) * (1. - fee) <= risk + 1e-8
+            || !matches!(mode, SCALP | MICRO),
+        "Miktar adımı risk payını aşıyor",
+    )?;
     require(
         sell >= lo,
         "Komisyon sonrası satış miktarı borsa alt sınırının altında",
     )?;
-    let target = if mode == SCALP {
+    let target = if matches!(mode, SCALP | MICRO) {
         scalp_target(q.ask * real(qty), sell, fee, tick)
     } else {
         ((q.ask * (1. + TARGET) / (1. - fee).powi(2) / real(tick)).ceil() as i128) * tick
     };
-    let stop = px * (if mode == SCALP { 9965 } else { 9955 }) / 10000 / tick * tick;
+    let stop =
+        px * (if mode == MICRO {
+            9980
+        } else if mode == SCALP {
+            9965
+        } else {
+            9955
+        }) / 10000
+            / tick
+            * tick;
 
     require(
         qty >= lo && qty <= int(&lot["maxQty"])? && sell >= lo && real(qty) <= q.aq.min(q.bq),
@@ -493,7 +624,7 @@ fn quote_mode(m: &V, q: Book, part: f64, fee: f64, risk: f64, mode: usize) -> Re
         sell * floor >= min * S && sell * 100 >= qty * 98,
         "Satış payı düşük veya yuvarlama > %2",
     )?;
-    if mode == SCALP {
+    if matches!(mode, SCALP | MICRO) {
         require(
             target * 100 <= px * 101,
             "Komisyon ve miktar adımı hedefi %1 üzerine taşıyor",
@@ -525,6 +656,7 @@ fn reconcile(
     path: &PathBuf,
 ) -> Res<()> {
     let mut failures = Vec::new();
+    let checked_from = now();
     let pending = s.journal.positions.clone();
     for (index, p) in pending.iter().cloned().enumerate() {
         let mut committed = s.journal.clone();
@@ -581,11 +713,16 @@ fn reconcile(
             let done_l = val(&low["executedQty"])?;
             if h == 0 && l == 0 {
                 require(
+                    qty >= p.sell_qty,
+                    "OCO miktarı risk hesabının altında. Borsayı elle kontrol edin.",
+                )?;
+                require(
                     done_h == 0. && done_l == 0.,
                     "Açık satışta beklenmeyen gerçekleşme",
                 )?;
-                if !p.protected {
+                if !p.protected || p.sell_qty != qty {
                     if let Some(x) = s.journal.positions.iter_mut().find(|x| x.id == p.id) {
+                        x.sell_qty = qty;
                         x.protected = true;
                     }
                     s.journal.record(Event::trade(
@@ -646,25 +783,28 @@ fn reconcile(
             let closed = now();
             s.journal.until[p.k] = if l == 2 || net <= 0. {
                 closed + 15 * M
-            } else if p.mode == Some(SCALP) {
+            } else if matches!(p.mode, Some(SCALP | MICRO)) {
                 (closed / M + 1) * M
             } else {
                 closed + M
             };
             s.journal.positions.retain(|x| x.id != p.id);
             s.journal.save(path)?;
-            s.msg = format!("{} kapandı · yaklaşık {net:+.2} TL", COINS[p.k]);
+            s.msg = format!("{} kapandı · yaklaşık {net:+.2} TL", coins()[p.k]);
 
             Ok(())
         })();
         if let Err(e) = result {
             s.journal = committed;
-            failures.push(format!("{} · {e}", COINS[p.k]));
+            failures.push(format!(
+                "{} · {e} · Alış ve bağlı satışı borsada elle kontrol edin.",
+                coins()[p.k]
+            ));
             let mut changed = false;
             for x in &mut s.journal.positions {
                 if x.protected
                     && (x.id == p.id
-                        || (e.contains("429") && pending[index..].iter().any(|y| y.id == x.id)))
+                        || (rate_limited(&e) && pending[index..].iter().any(|y| y.id == x.id)))
                 {
                     x.protected = false;
                     changed = true;
@@ -675,13 +815,13 @@ fn reconcile(
                     failures.push(err);
                 }
             }
-            if e.contains("429") {
+            if rate_limited(&e) {
                 break;
             }
         }
     }
     if failures.is_empty() {
-        s.exits_checked = now();
+        s.exits_checked = checked_from;
         Ok(())
     } else {
         Err(failures.join(" / "))
@@ -693,7 +833,7 @@ fn poll_state(
     orders: impl FnOnce(&mut State) -> Res<()>,
 ) -> Res<()> {
     let check = account(s);
-    if check.as_ref().err().is_some_and(|e| e.contains("429")) {
+    if check.as_ref().err().is_some_and(|e| rate_limited(&e)) {
         for x in &mut s.journal.positions {
             x.protected = false;
         }
@@ -731,9 +871,10 @@ fn attempt(
     path: &PathBuf,
     live: &AtomicBool,
 ) -> Res<()> {
-    let coin = COINS[k];
+    let coin = coins()[k];
     let symbol = format!("{coin}_TRY");
     let t = now();
+    require(s.exits_fresh(t, None), "Satış kontrolü güncel değil")?;
     let (bar, q) = {
         let f = feed.lock().unwrap();
         let r = &f.rows[k];
@@ -770,8 +911,18 @@ fn attempt(
     )?;
     let per_order = s.journal.base(plan.budget) * 0.005;
     let mut z = quote_mode(rule, cur, plan.part(), s.fee, per_order, plan.mode)?;
+    if matches!(plan.mode, SCALP | MICRO) {
+        for (fee, slip) in [(s.fee.max(0.0015), 0.0005), (s.fee.max(0.0015), 0.0015)] {
+            require(
+                sized_test(r, rule, plan, fee, slip, per_order).acceptable(),
+                "TL tutarı ve satış adımı testi geçilmedi",
+            )?;
+        }
+    }
     let entry_fee = s.fee;
-    let loss = real(z.qty) * (cur.ask * (1. + s.fee) - real(z.floor) * (1. - s.fee));
+    let sell_bound = z.qty * (S - (s.fee * S as f64).ceil() as i128) / S / z.step * z.step;
+    let loss =
+        real(z.qty) * cur.ask * (1. + s.fee) - real(sell_bound) * real(z.floor) * (1. - s.fee);
     require(
         loss <= per_order + 1e-8 && loss + s.journal.open_loss(&f)? <= s.journal.room(plan.budget),
         "Günlük risk payı yetersiz",
@@ -785,6 +936,7 @@ fn attempt(
         id: id.clone(),
         entry: cur.ask,
         qty: real(z.qty),
+        sell_qty: real(sell_bound),
         floor: real(z.floor),
         fee: s.fee,
         protected: false,
@@ -802,6 +954,7 @@ fn attempt(
             && r.gate(plan.mode, now()).is_ok()
     };
     if !live.load(Ordering::SeqCst)
+        || !s.exits_fresh(now(), Some(&id))
         || !fresh
         || cur.check(now()).is_err()
         || bar.t + M != now() / M * M
@@ -826,7 +979,7 @@ fn attempt(
         ),
     );
     if let Err(e) = &post {
-        if e.contains("(429)") {
+        if rate_limited(&e) {
             return Err(format!("Alış doğrulanamadı · {e}"));
         }
     }
@@ -835,7 +988,7 @@ fn attempt(
         thread::sleep(Duration::from_millis(300));
         let detail = api.detail(&id, k, 0);
         if let Err(e) = &detail {
-            if e.contains("(429)") {
+            if rate_limited(&e) {
                 return Err(format!("Alışı kontrol edin · {e}"));
             }
         }
@@ -848,7 +1001,7 @@ fn attempt(
     }
     let b = result.ok_or_else(|| {
         format!(
-            "Alım belirsiz · {}",
+            "Alım belirsiz. Alışı ve bağlı satışı borsada elle kontrol edin · {}",
             post.err().unwrap_or_else(|| "Borsayı kontrol edin".into())
         )
     })?;
@@ -888,7 +1041,7 @@ fn attempt(
     for _ in 0..4 {
         let acct = api.account(s);
         if let Err(e) = &acct {
-            if e.contains("(429)") {
+            if rate_limited(&e) {
                 return Err(format!("Alış gerçekleşti. Stop gönderilemedi · {e}"));
             }
         }
@@ -905,7 +1058,7 @@ fn attempt(
         sell > 0,
         "Alım sonrası bakiye doğrulanamadı. Satışı kontrol edin!",
     )?;
-    if plan.mode == SCALP {
+    if matches!(plan.mode, SCALP | MICRO) {
         // Do not count unsold dust toward the cash profit objective.
         let paid = int(&b["executedQuoteQty"])
             .map(real)
@@ -915,7 +1068,7 @@ fn attempt(
     }
     let oco=api.req(true,"orders/oco",&format!("symbol={symbol}&side=1&quantity={}&price={}&stopPrice={}&stopLimitPrice={}&listClientId={id}g&limitClientId={id}h&stopClientId={id}s",dec(sell),dec(z.target),dec(z.stop),dec(z.floor)));
     if let Err(e) = &oco {
-        if e.contains("(429)") {
+        if rate_limited(&e) {
             return Err(format!("Bağlı satış doğrulanamadı · {e}"));
         }
     }
@@ -980,10 +1133,11 @@ pub fn worker(feed: Shared, dir: PathBuf) -> Control {
             if cmd.is_none() && !live.load(Ordering::SeqCst) {
                 active = false
             }
+            let connecting = matches!(&cmd, Some(Cmd::Connect(..)));
             let result = (|| -> Res<()> {
                 if let Some(c) = cmd {
                     state.lock().unwrap().busy = true;
-                    if matches!(&c, Cmd::Connect(..) | Cmd::Start(_) | Cmd::Refresh)
+                    if matches!(&c, Cmd::Connect(..) | Cmd::Start(..) | Cmd::Refresh)
                         && now() < retry_at
                     {
                         return Err(format!(
@@ -992,6 +1146,36 @@ pub fn worker(feed: Shared, dir: PathBuf) -> Control {
                         ));
                     }
                     match c {
+                        Cmd::Markets(list) => {
+                            require(
+                                !active
+                                    && !live.load(Ordering::SeqCst)
+                                    && s.journal.positions.is_empty(),
+                                "Önce durdurun ve açık emirleri kontrol edin",
+                            )?;
+                            require(markets::valid(&list), "Geçersiz veya tekrarlanan piyasa")?;
+                            require(
+                                s.journal.until.iter().all(|&t| t <= now())
+                                    && s.journal
+                                        .seen
+                                        .iter()
+                                        .all(|&t| t == 0 || t.saturating_add(2 * M) <= now()),
+                                "Soğuma süresi dolunca piyasa değiştirilebilir",
+                            )?;
+                            let mut next = s.journal.clone();
+                            next.markets = Some(list.clone());
+                            next.save(&path)?;
+                            s.journal = next;
+                            let mut d = feed.lock().unwrap();
+                            markets::apply(list);
+                            *d = Feed {
+                                epoch: d.epoch + 1,
+                                status: "Yeni piyasalar yükleniyor".into(),
+                                ..Default::default()
+                            };
+                            s.block = Default::default();
+                            s.msg = "Piyasalar değişti.".into();
+                        }
                         Cmd::Note(e) => {
                             s.journal.record(e);
                             s.journal.save(&path)?;
@@ -1004,9 +1188,6 @@ pub fn worker(feed: Shared, dir: PathBuf) -> Control {
                                 s.journal.positions.is_empty() || s.journal.owner == owner,
                                 "Önceki pozisyonu açan anahtarla bağlanın",
                             )?;
-                            s.connected = false;
-                            s.tradable = false;
-                            api = None;
                             require(
                                 key.len() >= 12
                                     && secret.len() >= 12
@@ -1014,21 +1195,29 @@ pub fn worker(feed: Shared, dir: PathBuf) -> Control {
                                 "Geçersiz anahtar biçimi",
                             )?;
                             let a = Api {
+                                offset: Default::default(),
                                 a: agent(),
                                 key,
                                 secret,
                             };
                             a.clock()?;
-                            a.account(&mut s)?;
+                            // Preserve the monitoring session until the candidate has authenticated.
+                            let mut candidate = s.clone();
+                            a.account(&mut candidate)?;
+                            s = candidate;
                             s.journal.owner = owner;
                             api = Some(a);
                             s.msg = if s.tradable {
-                                "Hesap bağlandı."
+                                "Binance TR bağlandı."
                             } else {
-                                "Salt okuma veya komisyon doğrulanamadı."
+                                "Bakiye okundu. İşlem yetkisi veya komisyon uygun değil."
                             }
                             .into();
-                            last_check = 0
+                            last_check = if s.journal.positions.is_empty() {
+                                now()
+                            } else {
+                                0
+                            }
                         }
                         Cmd::Disconnect => {
                             require(
@@ -1041,6 +1230,9 @@ pub fn worker(feed: Shared, dir: PathBuf) -> Control {
                             s.connected = false;
                             s.tradable = false;
                             s.cash = 0.;
+                            s.last = 0;
+                            s.fee = 0.;
+                            s.account_error.clear();
                             s.msg = "Bağlantı kesildi".into()
                         }
                         Cmd::Stop => {
@@ -1059,7 +1251,11 @@ pub fn worker(feed: Shared, dir: PathBuf) -> Control {
                             last_check = 0;
                             s.msg = "Hesap kontrolü".into()
                         }
-                        Cmd::Start(p) => {
+                        Cmd::Start(p, approved) => {
+                            require(
+                                approved == coins().map(str::to_string),
+                                "Piyasa değişti. Planı yeniden onaylayın.",
+                            )?;
                             require(
                                 p.valid() && live_mode(p.mode) && live.load(Ordering::SeqCst),
                                 "Plan geçersiz veya durduruldu",
@@ -1132,11 +1328,7 @@ pub fn worker(feed: Shared, dir: PathBuf) -> Control {
                                 .filter_map(|p| {
                                     let q = f.rows[p.k].book;
                                     if q.bid > 0. && q.at.abs_diff(now()) <= 2500 {
-                                        Some(
-                                            ((p.entry * (1. + p.fee) - q.bid * (1. - p.fee))
-                                                * p.qty)
-                                                .max(0.),
-                                        )
+                                        Some(p.loss_at(q.bid))
                                     } else {
                                         None
                                     }
@@ -1149,6 +1341,10 @@ pub fn worker(feed: Shared, dir: PathBuf) -> Control {
                             return Err(s.journal.reason.clone());
                         }
                         for k in 0..6 {
+                            if !s.exits_fresh(now(), None) {
+                                last_check = 0;
+                                break;
+                            }
                             if !live.load(Ordering::SeqCst) {
                                 break;
                             }
@@ -1214,9 +1410,9 @@ pub fn worker(feed: Shared, dir: PathBuf) -> Control {
                                 s.journal.record(event);
                                 s.journal.save(&path)?;
                                 s.block[k] = e.clone();
-                                s.msg = format!("{} · {e}", COINS[k]);
+                                s.msg = format!("{} · {e}", coins()[k]);
                                 if s.journal.positions.iter().any(|p| !p.protected)
-                                    || e.contains("429")
+                                    || rate_limited(&e)
                                     || e.contains("Günlük")
                                     || e.contains("kaydedilemedi")
                                     || e.contains("günlüğü")
@@ -1232,8 +1428,17 @@ pub fn worker(feed: Shared, dir: PathBuf) -> Control {
                 Ok(())
             })();
             if let Err(e) = result {
-                if e.contains("(429)") || e.contains("HTTP 429") {
-                    retry_at = now() + 60000;
+                if connecting {
+                    s.account_error = e.clone();
+                }
+                if rate_limited(&e) {
+                    let directed = http_retry_at();
+                    retry_at = if directed > now() {
+                        directed
+                    } else {
+                        now() + 60000
+                    };
+                    s.retry_at = retry_at;
                     for p in &mut s.journal.positions {
                         p.protected = false;
                     }
@@ -1244,7 +1449,7 @@ pub fn worker(feed: Shared, dir: PathBuf) -> Control {
                 s.msg = if s.journal.positions.is_empty() {
                     e
                 } else {
-                    format!("Borsadaki emirleri kontrol edin! {e}")
+                    format!("Borsadaki emirleri kontrol edin! Alış ve bağlı satışı elle doğrulayın. {e}")
                 };
                 if s.journal
                     .events
@@ -1274,11 +1479,97 @@ mod tests {
         assert_eq!(dec(z.floor), "99.35");
         let sold = units(0.996);
         let cost = real(z.qty) * 100.;
-        let needed = cost * (1. + fee) * 1.0015;
+        let needed = cost * (1. + fee) * 1.004;
         assert!(real(sold) * real(z.target) * (1. - fee) >= needed);
         assert!(real(sold) * real(z.target - z.tick) * (1. - fee) < needed);
         assert!(scalp_target(cost, z.qty, fee, z.tick) < z.target);
         assert!(quote_mode(&rules(), q(), 100., fee, 2.5, 11).is_err());
+    }
+    #[test]
+    fn micro_respects_depth_and_cash_risk() {
+        let mut m = rules();
+        m["filters"][1]["stepSize"] = V::from("0.00001");
+        let b = Book {
+            aq: 0.12,
+            bq: 0.14,
+            ..q()
+        };
+        let z = quote_mode(&m, b, 25., 0.0015, 0.125, MICRO).unwrap();
+        assert_eq!(z.qty, units(0.12));
+        let sold = real(z.qty * 9985 / 10000 / z.step * z.step);
+        assert!(real(z.qty) * b.ask * 1.0015 - sold * real(z.floor) * 0.9985 <= 0.125);
+        assert_eq!(dec(z.stop), "99.8");
+        assert_eq!(dec(z.floor), "99.65");
+        assert!(quote_mode(&m, b, 10., 0.0015, 0.05, MICRO).is_err());
+        assert!(quote_mode(&m, Book { aq: 0.05, ..b }, 25., 0.0015, 0.125, MICRO).is_err());
+    }
+    #[test]
+    fn small_replay_rejects_unsellable_lots() {
+        let mut m = rules();
+        m["filters"][1]["stepSize"] = V::from("0.00001");
+        let mut r = Row::default();
+        for i in 0..125 {
+            r.bars.push(Bar {
+                t: i * M,
+                o: 100.,
+                c: 100.,
+                l: 100.,
+                h: 100.,
+                v: 2.,
+            });
+            r.bits.push(0);
+        }
+        r.bits[119] = 1 << MICRO;
+        r.bars[120].h = 102.;
+        let mut p = Plan {
+            mode: MICRO,
+            budget: 25.,
+            on: [true, false, false, false, false, false],
+        };
+        let a = sized_test(&r, &m, &p, 0.0015, 0.0005, 0.125);
+        assert!(a.n == 1 && a.net > 0.);
+        let stress = sized_test(&r, &m, &p, 0.0015, 0.0015, 0.125);
+        assert!(stress.n == 1 && stress.net > 0. && stress.net < a.net);
+        p.budget = 10.;
+        assert_eq!(sized_test(&r, &m, &p, 0.0015, 0.0005, 0.05).n, 0);
+    }
+    #[test]
+    fn sized_replay_uses_closed_volume_and_observes_attempt_and_loss_limits() {
+        let mut m = rules();
+        m["filters"][1]["stepSize"] = V::from("0.00001");
+        let p = Plan {
+            mode: MICRO,
+            budget: 25.,
+            on: [true, false, false, false, false, false],
+        };
+        let mut r = Row::default();
+        let closed = |row: &Row| sized_test(row, &m, &p, 0.0015, 0.0005, 0.125).n;
+        for i in 0..181 {
+            r.bars.push(Bar {
+                t: i * M,
+                o: 100.,
+                c: 100.,
+                l: 100.,
+                h: 102.,
+                v: 2.,
+            });
+            r.bits.push(1 << MICRO);
+            if i == 120 {
+                r.bars[119].v = 0.05;
+                assert_eq!(closed(&r), 0);
+                r.bars[119].v = 2.;
+                assert_eq!(closed(&r), 1);
+            }
+            if i == 179 {
+                assert_eq!(closed(&r), 6);
+            }
+        }
+        assert_eq!(closed(&r), 7);
+        // Stops on minutes 120 and 136 pause entries until minute 197.
+        for bar in &mut r.bars {
+            bar.l = 99.;
+        }
+        assert_eq!(closed(&r), 2);
     }
     fn rules() -> V {
         serde_json::json!({"type":1,"ocoEnable":1,"spotTradingEnable":1,"orderTypes":["LIMIT","STOP_LOSS_LIMIT"],"filters":[{"filterType":"PRICE_FILTER","minPrice":"0.01","maxPrice":"1000000","tickSize":"0.01"},{"filterType":"LOT_SIZE","stepSize":"0.001","minQty":"0.001","maxQty":"9999"},{"filterType":"NOTIONAL","minNotional":"10"}]})
@@ -1365,6 +1656,7 @@ mod monitoring {
             id: "example".into(),
             entry: 100.,
             qty: 1.,
+            sell_qty: 0.,
             floor: 99.1,
             fee: 0.0015,
             protected: false,
@@ -1380,6 +1672,77 @@ mod monitoring {
         Ok(
             json!({"status":status,"origQty":1,"type":if high{1}else{4},"orderListId":"45","price":if high{101.0}else{99.1},"stopPrice":"99.55","executedQty":if status==2{1}else{0},"executedQuoteQty":if high{101.}else{99.1}}),
         )
+    }
+    #[test]
+    fn exit_freshness_exempts_only_the_staged_buy() {
+        let mut s = fixture();
+        assert!(!s.exits_fresh(100, None));
+        assert!(s.exits_fresh(100, Some("example")));
+        s.journal.positions[0].protected = true;
+        s.journal.positions[0].sell_qty = 1.;
+        assert!(!s.exits_fresh(100, None));
+        s.exits_checked = 100;
+        assert!(!s.exits_fresh(99, None));
+        assert!(s.exits_fresh(30_100, None));
+        assert!(!s.exits_fresh(30_101, None));
+        let mut staged = s.journal.positions[0].clone();
+        staged.id = "staged".into();
+        staged.k = 2;
+        staged.protected = false;
+        s.journal.positions.push(staged);
+        assert!(!s.exits_fresh(100, None));
+        assert!(s.exits_fresh(100, Some("staged")));
+        assert!(!s.exits_fresh(30_101, Some("staged")));
+    }
+    #[test]
+    fn open_risk_counts_only_verified_sell_proceeds() {
+        let path = test_file("coverage");
+        let mut s = fixture();
+        s.journal.positions[0].sell_qty = 0.985;
+        let open = |id: &str, qty: f64| -> Res<V> {
+            let mut v = pair(id, 0, 0)?;
+            if id != "example" {
+                v["origQty"] = json!(qty);
+            }
+            Ok(v)
+        };
+        reconcile(|id, _, _| open(id, 0.99), &mut s, &path).unwrap();
+        assert_eq!(s.journal.positions[0].sell_qty, 0.99);
+        let mut f = Feed::default();
+        f.rows[1].book = Book {
+            id: 1,
+            at: now(),
+            bid: 100.,
+            ask: 100.01,
+            ..Book::default()
+        };
+        let expected = 100. * 1.0015 - 0.99 * 99.1 * 0.9985;
+        assert!((s.journal.open_loss(&f).unwrap() - expected).abs() < 1e-8);
+        assert!(reconcile(|id, _, _| open(id, 0.98), &mut s, &path).is_err());
+        assert!(s.journal.open_loss(&f).is_err());
+        assert!(!s.exits_fresh(now(), None));
+        fs::remove_file(path).unwrap();
+    }
+    #[test]
+    fn confirmed_fill_without_oco_needs_manual_review() {
+        let path = test_file("missing-oco");
+        let mut s = fixture();
+        let error = reconcile(
+            |id, _, _| {
+                if id == "example" {
+                    pair(id, 0, 0)
+                } else {
+                    Err("OCO bulunamadı".into())
+                }
+            },
+            &mut s,
+            &path,
+        )
+        .unwrap_err();
+        assert!(error.contains("elle kontrol"));
+        assert!(s.journal.positions[0].bought && !s.journal.positions[0].protected);
+        assert!(s.journal.permit(2, 123).is_err());
+        fs::remove_file(path).unwrap();
     }
     #[test]
     fn scalp_rearms_only_after_confirmed_sale() {
@@ -1701,4 +2064,157 @@ fn old_positions_migrate_without_made_up_fills() {
     let old = r#"{"positions":[{"k":0,"id":"old1","entry":1.0,"qty":100.0,"floor":0.99,"fee":0.0015,"protected":true}]}"#;
     let j: Journal = serde_json::from_str(old).unwrap();
     assert!(j.events.is_empty() && j.positions[0].mode.is_none() && !j.positions[0].bought);
+}
+
+pub fn preflight(m: &V, q: Book, budget: f64, part: f64, fee: f64) -> Res<f64> {
+    preflight_mode(m, q, budget, part, fee, MICRO)
+}
+pub fn preflight_mode(m: &V, q: Book, budget: f64, part: f64, fee: f64, mode: usize) -> Res<f64> {
+    q.check(q.at)?;
+    let z = quote_mode(m, q, part, fee, budget * 0.005, mode)?;
+    Ok(real(z.qty) * real(z.price) * (1. + fee))
+}
+pub fn sized_test(r: &Row, m: &V, p: &Plan, fee: f64, slip: f64, risk: f64) -> Stats {
+    let mut stats = Stats::default();
+    let Some(tick) = m["filters"]
+        .as_array()
+        .and_then(|x| x.iter().find(|x| x["filterType"] == "PRICE_FILTER"))
+        .and_then(|x| num(&x["tickSize"]))
+        .filter(|v| *v > 0.)
+    else {
+        return stats;
+    };
+    // Keep the same order policy under stress, but debit the higher execution fees.
+    let charge = if slip >= 0.0015 { fee.max(0.003) } else { fee };
+    let mut pos: Option<(Quote, f64, f64, bool)> = None;
+    // Each row is an independent replay. Share the live loss-streak policy.
+    let mut journal = Journal::default();
+    let mut next = 0u64;
+    let mut cash = p.part();
+    let mut peak = cash;
+    if cash < 10. || !matches!(p.mode, SCALP | MICRO) {
+        return stats;
+    }
+    for (i, b) in r.bars.iter().enumerate().skip(120) {
+        journal.tries.retain(|&t| b.t.saturating_sub(t) < 60 * M);
+        // Prior closed volume is a liquidity proxy, not historical book depth.
+        let depth = r.bars[i - 1].v;
+        if pos.is_none()
+            && b.t >= next.max(journal.pause_until)
+            && journal.tries.len() < 6
+            && depth > 0.
+            && r.bits.get(i - 1).is_some_and(|x| x & (1 << p.mode) != 0)
+        {
+            let ask = (b.o * (1. + slip) / tick).ceil() * tick;
+            let book = Book {
+                ask,
+                aq: depth,
+                bq: depth,
+                ..Default::default()
+            };
+            if let Ok(z) = quote_mode(m, book, cash.min(p.part()), fee, risk, p.mode) {
+                let sell =
+                    real(z.qty * (S - (fee * S as f64).ceil() as i128) / S / z.step * z.step);
+                let cost = real(z.price) * real(z.qty) * (1. + fee);
+                if cost <= cash && cost - real(z.floor) * sell * (1. - fee) <= risk + 1e-8 {
+                    journal.tries.push(b.t);
+                    if b.v <= 0. {
+                        // A submitted but unfilled order still consumes an attempt.
+                        continue;
+                    }
+                    pos = Some((z, cost * (1. + charge) / (1. + fee), sell, false));
+                }
+            }
+        }
+        if let Some((z, cost, sell, hit)) = &mut pos {
+            let floor = real(z.floor);
+            let stop = real(z.stop);
+            let exit = if b.v <= 0. {
+                None
+            } else if *hit {
+                (b.h > floor).then_some(floor)
+            } else if b.l <= stop {
+                *hit = true;
+                (b.o >= floor).then_some((b.o.min(stop) * (1. - slip)).max(floor))
+            } else {
+                (b.h > real(z.target)).then_some(real(z.target))
+            };
+            let value = cash - *cost + *sell * exit.unwrap_or(b.c * (1. - slip)) * (1. - charge);
+            peak = peak.max(value);
+            stats.dd = stats.dd.max(1. - value / peak);
+            stats.net = value / p.part() - 1.;
+            if exit.is_some() {
+                stats.n += 1;
+                stats.wins += u32::from(value > cash);
+                journal.settle(value - cash, b.t + M);
+                next = b.t + if *hit || value <= cash { 16 * M } else { M };
+                cash = value;
+                pos = None;
+            }
+        }
+    }
+    stats.open = pos.is_some();
+    stats
+}
+#[test]
+fn account_recovery_preserves_unrelated_warnings() {
+    let mut s = State {
+        account_error: "ağ".into(),
+        msg: "Hesap · ağ".into(),
+        ..Default::default()
+    };
+    let data = serde_json::json!({"accountAssets":[]});
+    parse_account(&data, &mut s).unwrap();
+    assert!(s.account_error.is_empty() && s.fresh(now()));
+    assert_ne!(s.msg, "Hesap · ağ");
+    s.account_error = "ağ".into();
+    s.msg = "Emri kontrol edin".into();
+    parse_account(&data, &mut s).unwrap();
+    assert_eq!(s.msg, "Emri kontrol edin");
+}
+#[test]
+fn account_limit_stops_order_poll() {
+    let mut s = State::default();
+    assert!(poll_state(&mut s, |_| Err("İstek sınırı (418)".into()), |_| panic!()).is_err());
+}
+#[test]
+fn time_skew_and_account_variants() {
+    assert_eq!(clock_delta(100000, 100200, 96100), Ok(-4000));
+    assert!(clock_delta(100000, 102100, 101000).is_err());
+    assert!(clock_delta(100000, 100020, 1).is_err());
+    let mut s = State::default();
+    parse_account(&serde_json::json!({"accountAssets":[{"asset":"TRY","free":"24.30"}],"canTrade":true,"fiatMakerCommission":"0.001","fiatTakerCommission":0.0015}),&mut s).unwrap();
+    assert!(s.connected && s.tradable && s.cash == 24.30);
+    parse_account(
+        &serde_json::json!({"accountAssets":[],"canTrade":false}),
+        &mut s,
+    )
+    .unwrap();
+    assert!(s.connected && !s.tradable && s.cash == 0.);
+}
+
+#[cfg(not(windows))]
+pub fn public_diagnostics() -> Res<()> {
+    let a = Api {
+        a: agent(),
+        offset: Default::default(),
+        key: Secret::new(String::new()),
+        secret: Secret::new(String::new()),
+    };
+    a.clock()?;
+    println!("Binance TR saat farkı {} ms", a.offset.get());
+    let list = markets::fetch(&a.a)?;
+    println!("{} piyasa", list.data.len());
+    Ok(())
+}
+#[test]
+fn malformed_private_response_does_not_enable_orders() {
+    let mut s = State {
+        connected: true,
+        tradable: true,
+        last: now(),
+        ..Default::default()
+    };
+    assert!(parse_account(&serde_json::json!({"canTrade":true}), &mut s).is_err());
+    assert!(!s.tradable && !s.fresh(now()));
 }
