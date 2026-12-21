@@ -40,4 +40,9 @@ data20/*.gz
 plan.json
 islemler.json
 sinyal28.json
+/downloads/*.exe
+/positions.json
 *.next
+*.bak
+*.tmp
+*.token

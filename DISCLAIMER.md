@@ -1,10 +1,10 @@
 # Risk bildirimi ve sorumluluk reddi
 
-**Yedi 34** araştırma, eğitim ve yazılım denemeleri için sunulur. Yazılımın ürettiği sinyaller, bütçe örnekleri, ekran görüntüleri ve test sonuçları kişisel yatırım tavsiyesi, yatırım danışmanlığı, getiri taahhüdü veya alım satım çağrısı oluşturmaz.
+**Yedi 35** araştırma, eğitim ve yazılım denemeleri için sunulur. Yazılımın ürettiği sinyaller, bütçe örnekleri, ekran görüntüleri ve test sonuçları kişisel yatırım tavsiyesi, yatırım danışmanlığı, getiri taahhüdü veya alım satım çağrısı oluşturmaz.
 
 ## Gerçek para riski
 
-Bir dakikalık geçmiş testler gerçek gerçekleşmeyi ve kârlılığı garanti etmez. Deneysel tarama gerçek para onayıyla emir gönderebilir. Kârlılığı doğrulanmamıştır.
+Bir dakikalık geçmiş testler emirlerin gerçekleşmesini veya kârlılığı garanti etmez. Deneysel tarama gerçek para onayıyla emir gönderebilir. Kârlılığı doğrulanmamıştır.
 
 Kripto varlıklar hızla değer kaybedebilir. Kullanıcı ayırdığı sermayenin tamamını kaybedebilir. Komisyonlar, kayma, likidite eksikliği, fiyat boşlukları, veri veya yazılım hataları, yetkisiz erişim ve borsa kesintileri zarara yol açabilir. Koruyucu emir reddedilebilir veya gerçekleşmeyebilir. Bir alım gerçekleştikten sonra satış emri oluşturulamayabilir. Uygulamayı durdurmak ya da kapatmak borsadaki talimatları geri almaz.
 

@@ -17,6 +17,7 @@ pub struct Result24 {
 struct Lot {
     entry: f64,
     spent: f64,
+    units_net: f64,
     at: u64,
     hit: bool,
     trail: Trail,
@@ -73,7 +74,7 @@ fn run(
         let mut marked = 0.;
         for (k, l) in lots.iter().enumerate() {
             if let Some(x) = l {
-                let mtm = x.spent * (1. - b[k][i - 1].c / x.entry * (1. - fee).powi(2)).max(0.);
+                let mtm = (x.spent - b[k][i - 1].c * x.units_net * (1. - fee)).max(0.);
                 marked += mtm;
                 reserve += mtm.max(x.spent * risk);
             }
@@ -93,7 +94,9 @@ fn run(
             if !p.on[k]
                 || lots[k].is_some()
                 || t < next[k]
-                || !(if p.mode == 11 {
+                || !(if matches!(p.mode, REBOUND | SURGE) {
+                    event(&b[k][..i - delay], p.mode) == "İlk hareket"
+                } else if p.mode == 11 {
                     bounce(&b[k][..i - delay]) == "Tepki teyit edildi"
                 } else if p.mode == 10 {
                     shock(&b[k][..i - delay]) == "Şok eşiği aşıldı"
@@ -117,7 +120,7 @@ fn run(
                 }
             }
             let entry = b[k][i].o * (1. + slip);
-            let size = if filter == 3 {
+            let (size, units_net) = if filter == 3 {
                 // Eligibility sensitivity using a fixed exchange step snapshot.
                 let step = if coins()[k] == COINS[k] {
                     [0.00001, 0.0001, 0.001, 0.1, 0.001, 1.][k]
@@ -142,13 +145,14 @@ fn run(
                     r.skipped += 1;
                     continue;
                 }
-                lots * step * entry
+                (lots * step * entry, sell * step)
             } else {
-                size
+                (size, size / entry * (1. - fee))
             };
             lots[k] = Some(Lot {
                 entry,
                 spent: size,
+                units_net,
                 at: t,
                 hit: false,
                 trail: Trail::default(),
@@ -169,7 +173,7 @@ fn run(
                     .trail
                     .step(p.mode, x.entry, bar, fee, slip, t - x.at, &mut x.hit);
                 if price > 0. {
-                    let gross = x.spent * price / x.entry * (1. - fee);
+                    let gross = x.units_net * price;
                     let received = gross * (1. - fee);
                     let net = received - x.spent;
                     r.fees += gross * fee;
@@ -190,7 +194,7 @@ fn run(
                     };
                     lots[k] = None;
                 } else {
-                    value += x.spent * bar.c * (1. - slip) / x.entry * (1. - fee).powi(2);
+                    value += x.units_net * bar.c * (1. - slip) * (1. - fee);
                 }
             }
         }

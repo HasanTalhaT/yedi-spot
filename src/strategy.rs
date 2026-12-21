@@ -8,7 +8,9 @@ pub const SCALP: usize = 12;
 pub fn live_mode(m: usize) -> bool {
     m < 3 || matches!(m, SCALP | MICRO)
 }
-pub const NAMES: [&str; 14] = [
+pub const REBOUND: usize = 14;
+pub const SURGE: usize = 15;
+pub const NAMES: [&str; 16] = [
     "Birleşik",
     "Mikro trend",
     "Momentum",
@@ -23,9 +25,13 @@ pub const NAMES: [&str; 14] = [
     "Teyitli tepki",
     "Scalping · Kâr al",
     "Mikro TL · Tepki",
+    "Sert düşüş · 60 dk",
+    "Ani ivme · 15 dk",
 ];
 pub fn bands(mode: usize) -> (f64, f64, f64) {
     match mode {
+        REBOUND => (0.05, 0.05, 0.05),
+        SURGE => (0.03, 0.02, 0.02),
         MICRO => (0.004, 0.002, 0.0035),
         SCALP => (0.004, 0.0035, 0.0065),
         11 => (0.025, 0.02, 0.02),
@@ -91,6 +97,7 @@ pub fn parse_bars(v: &V, end: u64) -> Res<Vec<Bar>> {
 }
 #[derive(Clone, Copy, Default, Debug)]
 pub struct Signal {
+    pub events: [&'static str; 2],
     pub micro: &'static str,
     pub scalp: &'static str,
     pub bounce: &'static str,
@@ -113,6 +120,7 @@ impl Signal {
             1 => self.trend,
             2 => self.momentum,
             3 | 4 | 8 => self.recovery,
+            REBOUND | SURGE => self.events[m - REBOUND] == "İlk hareket",
             MICRO => self.micro == "Tepki onaylandı",
             SCALP => self.scalp == "Hacimli kırılım",
             11 => self.bounce == "Tepki teyit edildi",
@@ -124,6 +132,9 @@ impl Signal {
         }
     }
     pub fn label(self, m: usize) -> &'static str {
+        if matches!(m, REBOUND | SURGE) {
+            return self.events[m - REBOUND];
+        }
         if m == MICRO {
             return self.micro;
         }
@@ -201,8 +212,36 @@ pub fn bounce(b: &[Bar]) -> &'static str {
     }
     "Tepki teyit edildi"
 }
+// Evaluate on closed candles only. Suppress repeated shocks in a cluster.
+pub fn event(b: &[Bar], mode: usize) -> &'static str {
+    if b.len() < 120 {
+        return "120 kapanış bekleniyor";
+    }
+    let i = b.len() - 1;
+    let qualifies = |j: usize| {
+        b[j].v > 0.
+            && (if mode == REBOUND {
+                b[j].c <= 0.96 * b[j - 5].c
+            } else {
+                b[j].c >= 1.02 * b[j - 1].c
+            })
+            && b[j - 20..j].iter().filter(|x| x.v > 0.).count() >= 15
+    };
+    if !qualifies(i) {
+        return if mode == REBOUND {
+            "5 dk düşüş veya hacim yetersiz"
+        } else {
+            "1 dk ivme veya hacim yetersiz"
+        };
+    }
+    if (i - 59..i).any(qualifies) {
+        return "Son saatte tekrar";
+    }
+    "İlk hareket"
+}
 pub fn signal(b: &[Bar]) -> Signal {
     let mut s = Signal::default();
+    s.events = [event(b, REBOUND), event(b, SURGE)];
     s.micro = "120 kapanış bekleniyor";
     s.scalp = "120 kapanış bekleniyor";
     s.shock = shock(b);
@@ -407,6 +446,11 @@ pub fn signal(b: &[Bar]) -> Signal {
 }
 #[derive(Default, Clone, Copy, Debug)]
 pub struct Stats {
+    // Closed TL replay only. gross - commission - dust = settled cash change.
+    pub gross: f64,
+    pub commission: f64,
+    pub dust: f64,
+    pub blocked: bool,
     pub n: u32,
     pub wins: u32,
     pub net: f64,
@@ -418,7 +462,7 @@ pub fn backtest(b: &[Bar], mode: usize, fee: f64, slip: f64) -> Stats {
 }
 impl Stats {
     pub fn acceptable(self) -> bool {
-        self.n >= 3 && self.net > 0. && self.dd <= 0.02 && !self.open
+        !self.blocked && self.n >= 3 && self.net > 0. && self.dd <= 0.02 && !self.open
     }
 }
 pub fn simulate(b: &[Bar], mode: usize, fee: f64, slip: f64, rolling: bool, delay: usize) -> Stats {
@@ -656,7 +700,7 @@ pub fn fill(
     let target = entry * (1. + gain) / (1. - fee).powi(2);
     // Research only. No stop-limit fill assumption in a crash. Model a
     // triggered stop at the next liquid open, with adverse slippage.
-    if matches!(mode, 10 | 11) {
+    if matches!(mode, 10 | 11 | REBOUND | SURGE) {
         if bar.v <= 0. {
             return 0.;
         }
@@ -695,8 +739,8 @@ pub fn fill(
 pub fn timeout(mode: usize) -> u64 {
     match mode {
         5 | 6 => 45 * M,
-        11 => 15 * M,
-        10 => 60 * M,
+        11 | SURGE => 15 * M,
+        10 | REBOUND => 60 * M,
         9 => 180 * M,
         7 => 120 * M,
         _ => u64::MAX,
@@ -925,4 +969,49 @@ fn scalp_cycles_and_stops_have_priority() {
     let loss = replay(&b);
     assert_eq!((loss.n, loss.wins), (1, 0));
     assert!(loss.net < 0.);
+}
+
+#[test]
+fn events_are_confirmed_once_and_never_live() {
+    for (mode, close) in [(REBOUND, 95.), (SURGE, 103.)] {
+        let mut b: Vec<_> = (0..123)
+            .map(|i| Bar {
+                t: i * M,
+                o: 100.,
+                h: 100.,
+                l: 100.,
+                c: 100.,
+                v: 1.,
+            })
+            .collect();
+        b[119].c = close;
+        b[120].c = close * 1.03;
+        assert!(!signal(&b[..119]).allow(mode));
+        assert!(signal(&b[..120]).allow(mode));
+        assert!(!signal(&b[..121]).allow(mode));
+        assert!(!live_mode(mode));
+        b[100..119].iter_mut().for_each(|x| x.v = 0.);
+        assert!(!signal(&b[..120]).allow(mode));
+    }
+}
+#[test]
+fn event_stop_waits_for_liquidity() {
+    let mut hit = false;
+    let mut x = Bar {
+        o: 100.,
+        l: 90.,
+        h: 110.,
+        c: 99.,
+        v: 1.,
+        t: 0,
+    };
+    assert_eq!(fill(REBOUND, 100., x, 0., 0., 0, &mut hit), 0.);
+    assert!(hit);
+    x.o = 89.;
+    x.v = 0.;
+    assert_eq!(fill(REBOUND, 100., x, 0., 0., M, &mut hit), 0.);
+    x.v = 1.;
+    assert_eq!(fill(REBOUND, 100., x, 0., 0., 2 * M, &mut hit), 89.);
+    assert_eq!(timeout(SURGE), 15 * M);
+    assert_eq!(timeout(REBOUND), 60 * M);
 }

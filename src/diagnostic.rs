@@ -132,6 +132,9 @@ pub fn study() {
 }
 impl Stats {
     pub fn explanation(&self) -> &'static str {
+        if self.blocked {
+            return "Satış adımı karşılanamadı";
+        }
         if self.open {
             "Açık test pozisyonu"
         } else if self.n < 3 {

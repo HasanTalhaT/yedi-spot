@@ -1,5 +1,5 @@
 use super::*;
-fn read(c: &str, year: u32, start: u32, end: u32) -> Vec<Bar> {
+pub(crate) fn read(c: &str, year: u32, start: u32, end: u32) -> Vec<Bar> {
     let mut bars = Vec::new();
     for month in start..=end {
         let file = format!("archive31/{c}TRY-1m-{year}-{month:02}.zip");

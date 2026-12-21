@@ -1528,6 +1528,7 @@ mod tests {
         };
         let a = sized_test(&r, &m, &p, 0.0015, 0.0005, 0.125);
         assert!(a.n == 1 && a.net > 0.);
+        assert!((a.net * p.part() - (a.gross - a.commission - a.dust)).abs() < 1e-9);
         let stress = sized_test(&r, &m, &p, 0.0015, 0.0015, 0.125);
         assert!(stress.n == 1 && stress.net > 0. && stress.net < a.net);
         p.budget = 10.;
@@ -2050,7 +2051,7 @@ mod risk23_tests {
     }
     #[test]
     fn research_never_trades() {
-        for mode in [3, 4, 5, 6, 7, 8, 9, 10, 11] {
+        for mode in [3, 4, 5, 6, 7, 8, 9, 10, 11, REBOUND, SURGE] {
             assert_eq!(
                 gate(&Row::default(), mode, 0.0015).unwrap_err(),
                 "Analize özel strateji"
@@ -2074,6 +2075,11 @@ pub fn preflight_mode(m: &V, q: Book, budget: f64, part: f64, fee: f64, mode: us
     let z = quote_mode(m, q, part, fee, budget * 0.005, mode)?;
     Ok(real(z.qty) * real(z.price) * (1. + fee))
 }
+// Buy fee is paid once in base, sale fee in quote. Live sizing still reserves
+// the more conservative bound because fee currency is unknown before the fill.
+fn sale_units(z: &Quote, charge: f64) -> i128 {
+    z.qty * (S - (charge * S as f64).ceil() as i128) / S / z.step * z.step
+}
 pub fn sized_test(r: &Row, m: &V, p: &Plan, fee: f64, slip: f64, risk: f64) -> Stats {
     let mut stats = Stats::default();
     let Some(tick) = m["filters"]
@@ -2095,11 +2101,21 @@ pub fn sized_test(r: &Row, m: &V, p: &Plan, fee: f64, slip: f64, risk: f64) -> S
     if cash < 10. || !matches!(p.mode, SCALP | MICRO) {
         return stats;
     }
+    let mut day_id = u64::MAX;
     for (i, b) in r.bars.iter().enumerate().skip(120) {
+        let d = (b.t + 10_800_000) / 86_400_000;
+        if d != day_id {
+            day_id = d;
+            journal.pnl = 0.;
+            journal.peak = 0.;
+            journal.lock = false;
+            journal.risk_base = p.budget;
+        }
         journal.tries.retain(|&t| b.t.saturating_sub(t) < 60 * M);
         // Prior closed volume is a liquidity proxy, not historical book depth.
         let depth = r.bars[i - 1].v;
         if pos.is_none()
+            && !journal.lock
             && b.t >= next.max(journal.pause_until)
             && journal.tries.len() < 6
             && depth > 0.
@@ -2113,16 +2129,24 @@ pub fn sized_test(r: &Row, m: &V, p: &Plan, fee: f64, slip: f64, risk: f64) -> S
                 ..Default::default()
             };
             if let Ok(z) = quote_mode(m, book, cash.min(p.part()), fee, risk, p.mode) {
-                let sell =
-                    real(z.qty * (S - (fee * S as f64).ceil() as i128) / S / z.step * z.step);
-                let cost = real(z.price) * real(z.qty) * (1. + fee);
-                if cost <= cash && cost - real(z.floor) * sell * (1. - fee) <= risk + 1e-8 {
+                let cost = real(z.price) * real(z.qty);
+                let bound = cost * (1. + fee);
+                if bound <= cash
+                    && bound - real(z.floor) * real(sale_units(&z, fee)) * (1. - fee)
+                        <= risk.min(journal.room(p.budget)) + 1e-8
+                {
                     journal.tries.push(b.t);
                     if b.v <= 0. {
                         // A submitted but unfilled order still consumes an attempt.
                         continue;
                     }
-                    pos = Some((z, cost * (1. + charge) / (1. + fee), sell, false));
+                    let sold = sale_units(&z, charge);
+                    if sold < z.lo || sold * z.floor < z.min * S || sold * 100 < 98 * z.qty {
+                        stats.blocked = true;
+                        stats.open = true;
+                        return stats;
+                    }
+                    pos = Some((z, cost, real(sold), false));
                 }
             }
         }
@@ -2143,7 +2167,11 @@ pub fn sized_test(r: &Row, m: &V, p: &Plan, fee: f64, slip: f64, risk: f64) -> S
             peak = peak.max(value);
             stats.dd = stats.dd.max(1. - value / peak);
             stats.net = value / p.part() - 1.;
-            if exit.is_some() {
+            if let Some(price) = exit {
+                let qty = real(z.qty);
+                stats.gross += qty * price - *cost;
+                stats.commission += (qty + *sell) * price * charge;
+                stats.dust += (qty * (1. - charge) - *sell).max(0.) * price;
                 stats.n += 1;
                 stats.wins += u32::from(value > cash);
                 journal.settle(value - cash, b.t + M);
@@ -2217,4 +2245,22 @@ fn malformed_private_response_does_not_enable_orders() {
     };
     assert!(parse_account(&serde_json::json!({"canTrade":true}), &mut s).is_err());
     assert!(!s.tradable && !s.fresh(now()));
+}
+#[test]
+fn commission_and_step_applied_once() {
+    let z = Quote {
+        qty: units(0.998),
+        step: units(0.001),
+        tick: units(0.01),
+        lo: 1,
+        min: 1,
+        price: units(100.),
+        target: 0,
+        stop: 0,
+        floor: 0,
+    };
+    assert_eq!(sale_units(&z, 0.0015), units(0.996));
+    assert_eq!(sale_units(&z, 0.003), units(0.995));
+    let net = real(sale_units(&z, 0.0015)) * 100. * 0.9985 - real(z.qty) * 100.;
+    assert!((net + 0.3494).abs() < 1e-10);
 }

@@ -519,7 +519,7 @@ if u.selectable_label(!self.portfolio&&!self.why&&!self.forward_tab,"Parite test
  if self.why{why_panel(u,&self.plan,&rows,&mut self.scope_coin);return}
  if self.portfolio{self.compare.show(u,&rows,&self.plan);return}
  let w=u.available_width();
- if self.plan.mode==MICRO{u.label(txt("Mikro TL  •  Geri çekilme sonrası tepki  •  Net hedef %0,40  •  Stop %0,20",13.,BLUE));}else if self.plan.mode==SCALP{u.label(txt("Scalping  •  Net hedef %0,40  •  Stop %0,35  •  Satıştan sonra yeni sinyal beklenir",13.,BLUE));}else if self.plan.mode==11{u.label(txt("Şok sonrası ilk teyit  •  Hedef %2,5  •  Stop %2  •  15 dk çıkış  •  Yalnız analiz",13.,BLUE));}else if self.plan.mode==10{u.label(txt("15 dk −%4 veya 60 dk −%6  •  Hedef %4  •  Stop %4  •  60 dk çıkış  •  Yalnız analiz",13.,BLUE));}else if self.plan.mode==9{u.label(txt("5 dk hacimli dönüş  •  1 dk kırılım  •  Hedef %1,8  •  Stop %1,4  •  180 dk çıkış  •  Yalnız analiz",13.,BLUE));}else if self.plan.mode==8{u.label(txt("Tepe takibi  •  %1,6 yükselişten sonra %0,85 geri çekilme  •  Yalnız analiz",13.,BLUE));}else if self.plan.mode==7{u.label(txt("VWAP teyitli  •  Hedef %1,2  •  Stop %1,1  •  120 dk çıkış  •  Yalnız analiz",13.,BLUE));}else if self.plan.mode>=5{u.label(txt("1 dk kapanış   •   Hedef %1,2   •   Stop %0,65   •   45 dk sonra çıkış denemesi   •   Sadece analiz",13.,BLUE));}else if !live_mode(self.plan.mode){let (goal,stop,_)=bands(self.plan.mode);u.label(txt(format!("60 dk hacim ağırlıklı ortalamaya dönüş  ·  Test hedefi %{:.1}  ·  Stop %{:.1}  ·  Canlı emir göndermez",goal*100.,stop*100.),13.,BLUE));}
+ if self.plan.mode==REBOUND{u.label(txt("5 dk düşüş ≥ %4  •  Hedef %5  •  Stop %5  •  60 dk çıkış  •  Yalnız analiz",13.,BLUE));}else if self.plan.mode==SURGE{u.label(txt("1 dk yükseliş ≥ %2  •  Hedef %3  •  Stop %2  •  15 dk çıkış  •  Yalnız analiz",13.,BLUE));}else if self.plan.mode==MICRO{u.label(txt("Mikro TL  •  Geri çekilme sonrası tepki  •  Net hedef %0,40  •  Stop %0,20",13.,BLUE));}else if self.plan.mode==SCALP{u.label(txt("Scalping  •  Net hedef %0,40  •  Stop %0,35  •  Satıştan sonra yeni sinyal beklenir",13.,BLUE));}else if self.plan.mode==11{u.label(txt("Şok sonrası ilk teyit  •  Hedef %2,5  •  Stop %2  •  15 dk çıkış  •  Yalnız analiz",13.,BLUE));}else if self.plan.mode==10{u.label(txt("15 dk −%4 veya 60 dk −%6  •  Hedef %4  •  Stop %4  •  60 dk çıkış  •  Yalnız analiz",13.,BLUE));}else if self.plan.mode==9{u.label(txt("5 dk hacimli dönüş  •  1 dk kırılım  •  Hedef %1,8  •  Stop %1,4  •  180 dk çıkış  •  Yalnız analiz",13.,BLUE));}else if self.plan.mode==8{u.label(txt("Tepe takibi  •  %1,6 yükselişten sonra %0,85 geri çekilme  •  Yalnız analiz",13.,BLUE));}else if self.plan.mode==7{u.label(txt("VWAP teyitli  •  Hedef %1,2  •  Stop %1,1  •  120 dk çıkış  •  Yalnız analiz",13.,BLUE));}else if self.plan.mode>=5{u.label(txt("1 dk kapanış   •   Hedef %1,2   •   Stop %0,65   •   45 dk sonra çıkış denemesi   •   Sadece analiz",13.,BLUE));}else if !live_mode(self.plan.mode){let (goal,stop,_)=bands(self.plan.mode);u.label(txt(format!("60 dk hacim ağırlıklı ortalamaya dönüş  ·  Test hedefi %{:.1}  ·  Stop %{:.1}  ·  Canlı emir göndermez",goal*100.,stop*100.),13.,BLUE));}
  Grid::new("market").num_columns(6).min_col_width(54.).spacing(vec2(15.,12.)).show(u,|u|{
  for label in if self.tests{["Piyasa","Mum","Kârlı / toplam","Net getiri","Düşüş","Test durumu"]}else{["Piyasa","Fiyat · TL","Son 45 dk","RSI 14","Hacim","Durum"]}{u.label(txt(label,13.,DIM).strong());}u.end_row();
  for(i,r)in rows.iter().enumerate(){if !self.plan.on[i]{continue}
@@ -594,7 +594,7 @@ pub fn run() {
         ..Default::default()
     };
     let run = eframe::run_native(
-        "Yedi 34",
+        "Yedi 35",
         opt,
         Box::new(move |cc| {
             install(&cc.egui_ctx);
@@ -679,7 +679,7 @@ fn startup_failure() {
             "Pencere açılamadı. Ekran sürücünüzü ve OpenGL desteğini kontrol edin.\0"
                 .encode_utf16()
                 .collect();
-        let title: Vec<u16> = "Yedi 34\0".encode_utf16().collect();
+        let title: Vec<u16> = "Yedi 35\0".encode_utf16().collect();
         // The UTF-16 buffers include their terminators and outlive this synchronous call.
         unsafe {
             MessageBoxW(0, msg.as_ptr(), title.as_ptr(), 16);
@@ -694,11 +694,19 @@ impl eframe::App for Locked {
         });
     }
 }
-#[derive(Default)]
 struct Compare {
     steps: bool,
-    key: Option<(u64, u64, [bool; 6])>,
+    key: Option<(u64, u64, [bool; 6], u64)>,
     scores: Vec<(usize, portfolio::Result24, portfolio::Result24)>,
+}
+impl Default for Compare {
+    fn default() -> Self {
+        Self {
+            steps: true,
+            key: None,
+            scores: vec![],
+        }
+    }
 }
 impl Compare {
     fn show(&mut self, u: &mut Ui, rows: &[Row; 6], p: &Plan) {
@@ -743,9 +751,22 @@ impl Compare {
             self.key = None;
         }
         if self.steps {
-            u.label(txt("Sabit adımlarla yaklaşık uygunluk testi. Küçük bakiye kalıntıları toplam değere dahildir.",13.,DIM));
+            u.label(txt(
+                "Sabit adımlarla yaklaşık uygunluk testi. Satılamayan kalıntılar nakit sayılmaz.",
+                13.,
+                DIM,
+            ));
         }
-        let key = (t, p.budget.to_bits(), p.on);
+        let key = (
+            t,
+            p.budget.to_bits(),
+            p.on,
+            if self.steps {
+                markets::LIST.lock().unwrap().at
+            } else {
+                0
+            },
+        );
         if self.key != Some(key) {
             self.scores.clear();
             let bars = rows.each_ref().map(|r| r.bars.as_slice());
@@ -804,7 +825,12 @@ impl Compare {
                 for &(m, a, b) in &self.scores {
                     let active = m == p.mode;
                     u.label(txt(NAMES[m], 15., if active { BLUE } else { NAVY }).strong());
-                    for v in [a.net, b.net] {
+                    for result in [a, b] {
+                        if result.closed == 0 && result.open == 0 {
+                            u.label(txt("—", 15., DIM));
+                            continue;
+                        }
+                        let v = result.net;
                         u.label(
                             txt(
                                 format!("{:+.2}", v),
@@ -825,6 +851,19 @@ impl Compare {
                     u.label(format!("{} / {}", a.wins, a.closed));
                     u.label(a.open.to_string());
                     u.label(a.pauses.to_string());
+                    if a.closed == 0 && a.open == 0 {
+                        u.label(txt(
+                            if a.skipped > 0 {
+                                format!("{} giriş elendi", a.skipped)
+                            } else {
+                                "İşlem yok".to_owned()
+                            },
+                            13.,
+                            DIM,
+                        ));
+                        u.end_row();
+                        continue;
+                    }
                     let scale = self
                         .scores
                         .iter()
@@ -1023,7 +1062,7 @@ impl Desk {
                 .width(204.)
                 .selected_text(RichText::new(NAMES[self.plan.mode]).font(font(14., true)))
                 .show_ui(u, |u| {
-                    for i in [MICRO, SCALP].into_iter().chain(0..SCALP) {
+                    for i in [REBOUND, SURGE, MICRO, SCALP].into_iter().chain(0..SCALP) {
                         let m = &NAMES[i];
                         u.selectable_value(&mut self.plan.mode, i, *m);
                     }
@@ -1032,7 +1071,11 @@ impl Desk {
         text(
             &p,
             a + vec2(0., 108.),
-            if self.plan.mode == MICRO {
+            if self.plan.mode == REBOUND {
+                "5 dk düşüş ≥ %4  ·  60 dk çıkış  ·  Yalnız analiz"
+            } else if self.plan.mode == SURGE {
+                "1 dk artış ≥ %2  ·  15 dk çıkış  ·  Yalnız analiz"
+            } else if self.plan.mode == MICRO {
                 "1 dk  ·  Tepki  ·  Net hedef %0,40  ·  Stop %0,20"
             } else if self.plan.mode == SCALP {
                 "1 dk  ·  Net hedef %0,40  ·  Stop %0,35  ·  Tekrar tara"
@@ -2124,7 +2167,7 @@ impl Desk {
                 .strong(),
             );
             u.label(txt(
-                "3 gün  ·  Satış adımı ve ücret dahil  ·  Satılamayan bakiye kâr sayılmaz",
+                "3 gün  ·  Alış ücreti coinden, satış ücreti TL’den düşülür  ·  Kalan miktar nakit sayılmaz",
                 13.,
                 DIM,
             ));
@@ -2184,6 +2227,9 @@ impl Desk {
                         b.net * p.part(),
                         a.dd * 100.
                     ));
+                    if a.n>0 {
+                        u.label(txt(format!("Kapananlar  ·  Brüt {:+.3} TL   −   Ücret {:.3} TL   −   Kalıntı {:.3} TL   =   Net {:+.3} TL",a.gross,a.commission,a.dust,a.gross-a.commission-a.dust),13.,DIM));
+                    }
                     u.label(txt(
                         &status,
                         13.,

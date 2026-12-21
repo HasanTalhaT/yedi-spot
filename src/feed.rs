@@ -54,7 +54,7 @@ impl Row {
             }
         }
         self.stress = std::array::from_fn(|m| {
-            if !live_mode(m) {
+            if !live_mode(m) && !matches!(m, REBOUND | SURGE) {
                 return Stats::default();
             }
             replay_signals(&self.bars, m, 0.003, 0.0015, false, 0, Some(&masks))
@@ -585,7 +585,7 @@ pub fn check_small() {
 pub fn compare_small(source: Option<(ureq::Agent, markets::Catalog)>) {
     let chosen = ["PEPE", "SHIB", "DOGS", "ENA", "HOT", "XRP"].map(str::to_string);
     markets::apply(chosen);
-    println!("symbol,last_open_ms,mode,try,signals,closed,wins,open,net_tl,stress_tl,pass");
+    println!("symbol,last_open_ms,mode,try,signals,closed,wins,open,net_tl,stress_tl,pass,gross_tl,commission_tl,dust_tl,blocked,stress_blocked");
     for (k, name) in coins().iter().enumerate() {
         let (rule, bars): (V, Vec<Bar>) = if let Some((a, list)) = &source {
             let Some((m, _)) = list.data.get(*name) else {
@@ -602,7 +602,7 @@ pub fn compare_small(source: Option<(ureq::Agent, markets::Catalog)>) {
             };
             (m.clone(), bars)
         } else {
-            let path = format!("snapshot34/{name}.json");
+            let path = format!("research/snapshot34/{name}.json");
             serde_json::from_slice(&fs::read(path).expect("snapshot34")).unwrap()
         };
         let m = &rule;
@@ -621,7 +621,7 @@ pub fn compare_small(source: Option<(ureq::Agent, markets::Catalog)>) {
                 let normal = sized_test(&r, m, &p, 0.0015, 0.0005, budget * 0.005);
                 let stress = sized_test(&r, m, &p, 0.0015, 0.0015, budget * 0.005);
                 println!(
-                    "{name},{},{mode},{budget},{},{},{},{},{:.6},{:.6},{}",
+                    "{name},{},{mode},{budget},{},{},{},{},{:.6},{:.6},{},{:.8},{:.8},{:.8},{},{}",
                     r.bars.last().unwrap().t,
                     r.reasons[mode].signals,
                     normal.n,
@@ -632,7 +632,12 @@ pub fn compare_small(source: Option<(ureq::Agent, markets::Catalog)>) {
                     normal.acceptable()
                         && stress.acceptable()
                         && r.test[mode].acceptable()
-                        && r.stress[mode].acceptable()
+                        && r.stress[mode].acceptable(),
+                    normal.gross,
+                    normal.commission,
+                    normal.dust,
+                    normal.blocked,
+                    stress.blocked
                 );
             }
         }

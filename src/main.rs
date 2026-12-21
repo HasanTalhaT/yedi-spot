@@ -20,6 +20,8 @@ mod portfolio;
 mod strategy;
 #[cfg(not(windows))]
 mod study31;
+#[cfg(not(windows))]
+mod study35;
 use strategy::*;
 mod feed;
 use feed::*;
@@ -130,6 +132,9 @@ fn main() {
     }
     if std::env::args().any(|x| x == "--micro33") {
         return feed::check_small();
+    }
+    if std::env::args().any(|x| x == "--study35") {
+        return study35::run();
     }
     if std::env::args().any(|x| x == "--study31") {
         return study31::run();
