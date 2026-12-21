@@ -1,0 +1,13 @@
+coin,case,closed,wins,net_pct,dd_pct,open,median_bars,within5
+BTC,normal,107,33,-37.4681,37.5618,false,4,59
+BTC,stress,101,16,-59.8993,59.8993,false,3,63
+ETH,normal,88,26,-32.6993,33.4639,false,4,51
+ETH,stress,88,15,-54.3208,54.3392,false,4,59
+SOL,normal,107,40,-33.7190,33.8183,false,6,48
+SOL,stress,97,16,-58.0899,58.0899,false,5,49
+XRP,normal,82,33,-25.5011,25.6127,false,5,44
+XRP,stress,80,19,-47.5512,47.6298,false,6,40
+BNB,normal,35,15,-11.3665,12.2529,false,7,15
+BNB,stress,36,6,-27.6481,27.6481,false,6,18
+DOGE,normal,68,21,-26.2050,26.3572,false,5,38
+DOGE,stress,65,12,-43.5769,43.6614,false,4,38

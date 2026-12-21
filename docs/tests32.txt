@@ -1,0 +1,71 @@
+   Compiling yedi v32.0.0 (.)
+warning: use of deprecated function `rustls::crypto::ring::default_provider`: no support for post-quantum algorithms
+   --> src/feed.rs:266:31
+    |
+266 |         rustls::crypto::ring::default_provider(),
+    |                               ^^^^^^^^^^^^^^^^
+    |
+    = note: `#[warn(deprecated)]` on by default
+
+warning: `yedi` (bin "yedi" test) generated 1 warning
+    Finished `test` profile [unoptimized] target(s) in 14.21s
+     Running unittests src/main.rs (ttest/debug/deps/yedi-60f7c12439e80de9)
+
+running 55 tests
+test broker::monitoring::failed_writes_keep_last_committed_state ... ok
+test broker::monitoring::damaged_journal_disables_worker ... ok
+test broker::monitoring::invalid_or_incomplete_journal_is_preserved ... ok
+test broker::monitoring::inconsistent_exit_never_books_profit ... ok
+test broker::monitoring::missing_or_partial_exit_remains_blocked ... ok
+test broker::monitoring::one_failure_does_not_hide_other_exit ... ok
+test broker::monitoring::loss_uses_long_cooldown ... ok
+test broker::monitoring::respect_rate_limit ... ok
+test broker::monitoring::rate_limit_invalidates_unchecked_protection ... ok
+test broker::monitoring::scalp_rearms_only_after_confirmed_sale ... ok
+test broker::monitoring::stale_balance_is_never_fresh ... ok
+test broker::monitoring::track_then_close_once ... ok
+test broker::old_positions_migrate_without_made_up_fills ... ok
+test broker::risk23_tests::consecutive_losses_survive_restart ... ok
+test broker::risk23_tests::research_never_trades ... ok
+test broker::risk23_tests::trailing_and_daily_limits ... ok
+test broker::monitoring::restart_requires_new_oco_confirmation ... ok
+test broker::tests::allocation ... ok
+test broker::tests::cannot_buy_if_exit_unsafe ... ok
+test broker::tests::numeric_fields ... ok
+test broker::tests::journal_safety ... ok
+test broker::tests::risk_sizes_after_tick_rounding ... ok
+test broker::tests::tick_fee_stop ... ok
+test broker::tests::scalp_profit_uses_cash_after_rounding ... ok
+test diagnostic::scalp_explains_both_checks ... ok
+test diagnostic::tests::decision_timing ... ok
+test feed::tests::missing_socket_close_blocks_even_with_rest ... ok
+test feed::tests::only_closed_in_order_once ... ok
+test feed::tests::socket_ping_close_and_replay ... ok
+test feed::tests::stale_or_reversed_book_never_opens ... ok
+test forward::independent::price_matches_each_trade ... ok
+test forward::independent::worker_finishes_pending_without_window ... ok
+test forward::tests::candle_windows ... ok
+test forward::tests::no_future_no_duplicate ... ok
+test forward::tests::restart_export ... ok
+test forward::tests::round_trip ... ok
+test logbook::snapshots_keep_previous_logs ... ok
+test logbook::tests::backup_and_csv ... ok
+test logbook::tests::rotation ... ok
+test portfolio::steps_reject_tiny_exit_without_charging_fees ... ok
+test portfolio::tests::simultaneous_and_gaps ... ok
+test portfolio::tests::time_exit_uses_open ... ok
+test strategy::bounce_needs_first_green_break ... ok
+test strategy::confirmed_recovery ... ok
+test strategy::replay::entry_on_next_open_not_signal_bar ... ok
+test strategy::replay::gap_through_limit_stays_open ... ok
+test strategy::replay::target_after_fees ... ok
+test strategy::scalp_cycles_and_stops_have_priority ... ok
+test strategy::shock_only_on_first_crossing ... ok
+test strategy::shock_stop_beats_target_and_keeps_gap_loss ... ok
+test strategy::tests::flat ... ok
+test strategy::tests::incomplete ... ok
+test strategy::trail_waits_for_next_liquid_open ... ok
+test strategy::volume_recovery_needs_confirmation ... ok
+test diagnostic::tests::counts_and_results_match ... ok
+
+test result: ok. 55 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.25s

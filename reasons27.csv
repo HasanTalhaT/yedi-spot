@@ -1,0 +1,663 @@
+period,coin,mode,minutes,signals,normal_ok,stress_ok,reason,rejected
+fresh,BTC,0,59880,49,1,0,"1 sa aralık < %1,4",55543
+fresh,BTC,0,59880,49,1,0,"Aşırı yükseliş",29
+fresh,BTC,0,59880,49,1,0,"Dönüş veya kırılım yok",70
+fresh,BTC,0,59880,49,1,0,"Hacim düşük",313
+fresh,BTC,0,59880,49,1,0,"Trend zayıf",3367
+fresh,BTC,0,59880,49,1,0,"Yukarı kapanış yok",509
+fresh,BTC,1,59880,24,1,0,"1 sa aralık < %1,4",55543
+fresh,BTC,1,59880,24,1,0,"Aşırı yükseliş",29
+fresh,BTC,1,59880,24,1,0,"Dönüş veya kırılım yok",70
+fresh,BTC,1,59880,24,1,0,"Hacim düşük",313
+fresh,BTC,1,59880,24,1,0,"Seçilen sinyal yok",25
+fresh,BTC,1,59880,24,1,0,"Trend zayıf",3367
+fresh,BTC,1,59880,24,1,0,"Yukarı kapanış yok",509
+fresh,BTC,2,59880,32,0,0,"1 sa aralık < %1,4",55543
+fresh,BTC,2,59880,32,0,0,"Aşırı yükseliş",29
+fresh,BTC,2,59880,32,0,0,"Dönüş veya kırılım yok",70
+fresh,BTC,2,59880,32,0,0,"Hacim düşük",313
+fresh,BTC,2,59880,32,0,0,"Seçilen sinyal yok",17
+fresh,BTC,2,59880,32,0,0,"Trend zayıf",3367
+fresh,BTC,2,59880,32,0,0,"Yukarı kapanış yok",509
+fresh,BTC,3,59880,0,,,"Bant içinde",225
+fresh,BTC,3,59880,0,,,"Hacim bekleniyor",702
+fresh,BTC,3,59880,0,,,"Hacim sıçraması yok",68
+fresh,BTC,3,59880,0,,,"Tepki bekleniyor",97
+fresh,BTC,3,59880,0,,,"VWAP farkı < %0,8",58788
+fresh,BTC,4,59880,0,,,"Bant içinde",225
+fresh,BTC,4,59880,0,,,"Hacim bekleniyor",702
+fresh,BTC,4,59880,0,,,"Hacim sıçraması yok",68
+fresh,BTC,4,59880,0,,,"Tepki bekleniyor",97
+fresh,BTC,4,59880,0,,,"VWAP farkı < %0,8",58788
+fresh,BTC,5,59880,11,,,"1 sa aralık < %1,8",57931
+fresh,BTC,5,59880,11,,,"30 dk trend zayıf",1290
+fresh,BTC,5,59880,11,,,"Hacim < 2 kat",586
+fresh,BTC,5,59880,11,,,"Kırılım bekleniyor",51
+fresh,BTC,5,59880,11,,,"İvme aralık dışında",11
+fresh,BTC,6,59880,21,,,"Satış hacmi düşük",36
+fresh,BTC,6,59880,21,,,"Sert düşüş yok",59730
+fresh,BTC,6,59880,21,,,"Tepki bekleniyor",89
+fresh,BTC,6,59880,21,,,"Tepki geç kaldı",4
+fresh,BTC,7,59880,0,,,"Bant içinde",225
+fresh,BTC,7,59880,0,,,"Hacim bekleniyor",702
+fresh,BTC,7,59880,0,,,"Hacim sıçraması yok",68
+fresh,BTC,7,59880,0,,,"Tepki bekleniyor",97
+fresh,BTC,7,59880,0,,,"VWAP farkı < %0,8",58788
+fresh,BTC,8,59880,0,,,"Bant içinde",225
+fresh,BTC,8,59880,0,,,"Hacim bekleniyor",702
+fresh,BTC,8,59880,0,,,"Hacim sıçraması yok",68
+fresh,BTC,8,59880,0,,,"Tepki bekleniyor",97
+fresh,BTC,8,59880,0,,,"VWAP farkı < %0,8",58788
+fresh,BTC,9,59880,1,,,"1 dk kırılım yok",1
+fresh,BTC,9,59880,1,,,"5 dk düşüş < %1,2",23940
+fresh,BTC,9,59880,1,,,"5 dk kapanışı bekleniyor",35928
+fresh,BTC,9,59880,1,,,"Fitil teyidi yok",10
+fresh,ETH,0,59880,84,0,0,"1 sa aralık < %1,4",51424
+fresh,ETH,0,59880,84,0,0,"Aşırı yükseliş",60
+fresh,ETH,0,59880,84,0,0,"Dönüş veya kırılım yok",152
+fresh,ETH,0,59880,84,0,0,"Hacim düşük",576
+fresh,ETH,0,59880,84,0,0,"Trend zayıf",6575
+fresh,ETH,0,59880,84,0,0,"Yukarı kapanış yok",1009
+fresh,ETH,1,59880,35,0,0,"1 sa aralık < %1,4",51424
+fresh,ETH,1,59880,35,0,0,"Aşırı yükseliş",60
+fresh,ETH,1,59880,35,0,0,"Dönüş veya kırılım yok",152
+fresh,ETH,1,59880,35,0,0,"Hacim düşük",576
+fresh,ETH,1,59880,35,0,0,"Seçilen sinyal yok",49
+fresh,ETH,1,59880,35,0,0,"Trend zayıf",6575
+fresh,ETH,1,59880,35,0,0,"Yukarı kapanış yok",1009
+fresh,ETH,2,59880,57,0,0,"1 sa aralık < %1,4",51424
+fresh,ETH,2,59880,57,0,0,"Aşırı yükseliş",60
+fresh,ETH,2,59880,57,0,0,"Dönüş veya kırılım yok",152
+fresh,ETH,2,59880,57,0,0,"Hacim düşük",576
+fresh,ETH,2,59880,57,0,0,"Seçilen sinyal yok",27
+fresh,ETH,2,59880,57,0,0,"Trend zayıf",6575
+fresh,ETH,2,59880,57,0,0,"Yukarı kapanış yok",1009
+fresh,ETH,3,59880,0,,,"Bant içinde",502
+fresh,ETH,3,59880,0,,,"Hacim bekleniyor",1385
+fresh,ETH,3,59880,0,,,"Hacim sıçraması yok",105
+fresh,ETH,3,59880,0,,,"Tepki bekleniyor",183
+fresh,ETH,3,59880,0,,,"VWAP farkı < %0,8",57705
+fresh,ETH,4,59880,0,,,"Bant içinde",502
+fresh,ETH,4,59880,0,,,"Hacim bekleniyor",1385
+fresh,ETH,4,59880,0,,,"Hacim sıçraması yok",105
+fresh,ETH,4,59880,0,,,"Tepki bekleniyor",183
+fresh,ETH,4,59880,0,,,"VWAP farkı < %0,8",57705
+fresh,ETH,5,59880,20,,,"1 sa aralık < %1,8",54968
+fresh,ETH,5,59880,20,,,"30 dk trend zayıf",3527
+fresh,ETH,5,59880,20,,,"Hacim < 2 kat",1253
+fresh,ETH,5,59880,20,,,"Kırılım bekleniyor",86
+fresh,ETH,5,59880,20,,,"İvme aralık dışında",26
+fresh,ETH,6,59880,65,,,"Satış hacmi düşük",216
+fresh,ETH,6,59880,65,,,"Sert düşüş yok",59226
+fresh,ETH,6,59880,65,,,"Tepki bekleniyor",347
+fresh,ETH,6,59880,65,,,"Tepki geç kaldı",26
+fresh,ETH,7,59880,0,,,"Bant içinde",502
+fresh,ETH,7,59880,0,,,"Hacim bekleniyor",1385
+fresh,ETH,7,59880,0,,,"Hacim sıçraması yok",105
+fresh,ETH,7,59880,0,,,"Tepki bekleniyor",183
+fresh,ETH,7,59880,0,,,"VWAP farkı < %0,8",57705
+fresh,ETH,8,59880,0,,,"Bant içinde",502
+fresh,ETH,8,59880,0,,,"Hacim bekleniyor",1385
+fresh,ETH,8,59880,0,,,"Hacim sıçraması yok",105
+fresh,ETH,8,59880,0,,,"Tepki bekleniyor",183
+fresh,ETH,8,59880,0,,,"VWAP farkı < %0,8",57705
+fresh,ETH,9,59880,1,,,"1 dk kırılım yok",1
+fresh,ETH,9,59880,1,,,"5 dk düşüş < %1,2",23914
+fresh,ETH,9,59880,1,,,"5 dk kapanışı bekleniyor",35928
+fresh,ETH,9,59880,1,,,"Fitil teyidi yok",36
+fresh,SOL,0,59880,134,0,0,"1 sa aralık < %1,4",47865
+fresh,SOL,0,59880,134,0,0,"Aşırı yükseliş",88
+fresh,SOL,0,59880,134,0,0,"Dönüş veya kırılım yok",208
+fresh,SOL,0,59880,134,0,0,"Hacim düşük",863
+fresh,SOL,0,59880,134,0,0,"Trend zayıf",9246
+fresh,SOL,0,59880,134,0,0,"Yukarı kapanış yok",1476
+fresh,SOL,1,59880,51,0,0,"1 sa aralık < %1,4",47865
+fresh,SOL,1,59880,51,0,0,"Aşırı yükseliş",88
+fresh,SOL,1,59880,51,0,0,"Dönüş veya kırılım yok",208
+fresh,SOL,1,59880,51,0,0,"Hacim düşük",863
+fresh,SOL,1,59880,51,0,0,"Seçilen sinyal yok",83
+fresh,SOL,1,59880,51,0,0,"Trend zayıf",9246
+fresh,SOL,1,59880,51,0,0,"Yukarı kapanış yok",1476
+fresh,SOL,2,59880,97,1,0,"1 sa aralık < %1,4",47865
+fresh,SOL,2,59880,97,1,0,"Aşırı yükseliş",88
+fresh,SOL,2,59880,97,1,0,"Dönüş veya kırılım yok",208
+fresh,SOL,2,59880,97,1,0,"Hacim düşük",863
+fresh,SOL,2,59880,97,1,0,"Seçilen sinyal yok",37
+fresh,SOL,2,59880,97,1,0,"Trend zayıf",9246
+fresh,SOL,2,59880,97,1,0,"Yukarı kapanış yok",1476
+fresh,SOL,3,59880,5,,,"Bant içinde",828
+fresh,SOL,3,59880,5,,,"Hacim bekleniyor",2389
+fresh,SOL,3,59880,5,,,"Hacim sıçraması yok",318
+fresh,SOL,3,59880,5,,,"Tepki bekleniyor",275
+fresh,SOL,3,59880,5,,,"VWAP farkı < %0,8",56065
+fresh,SOL,4,59880,5,,,"Bant içinde",828
+fresh,SOL,4,59880,5,,,"Hacim bekleniyor",2389
+fresh,SOL,4,59880,5,,,"Hacim sıçraması yok",318
+fresh,SOL,4,59880,5,,,"Tepki bekleniyor",275
+fresh,SOL,4,59880,5,,,"VWAP farkı < %0,8",56065
+fresh,SOL,5,59880,39,,,"1 sa aralık < %1,8",52823
+fresh,SOL,5,59880,39,,,"30 dk trend zayıf",4927
+fresh,SOL,5,59880,39,,,"Hacim < 2 kat",1845
+fresh,SOL,5,59880,39,,,"Kırılım bekleniyor",202
+fresh,SOL,5,59880,39,,,"İvme aralık dışında",44
+fresh,SOL,6,59880,91,,,"Satış hacmi düşük",326
+fresh,SOL,6,59880,91,,,"Sert düşüş yok",59056
+fresh,SOL,6,59880,91,,,"Tepki bekleniyor",373
+fresh,SOL,6,59880,91,,,"Tepki geç kaldı",34
+fresh,SOL,7,59880,5,,,"Bant içinde",828
+fresh,SOL,7,59880,5,,,"Hacim bekleniyor",2389
+fresh,SOL,7,59880,5,,,"Hacim sıçraması yok",318
+fresh,SOL,7,59880,5,,,"Tepki bekleniyor",275
+fresh,SOL,7,59880,5,,,"VWAP farkı < %0,8",56065
+fresh,SOL,8,59880,5,,,"Bant içinde",828
+fresh,SOL,8,59880,5,,,"Hacim bekleniyor",2389
+fresh,SOL,8,59880,5,,,"Hacim sıçraması yok",318
+fresh,SOL,8,59880,5,,,"Tepki bekleniyor",275
+fresh,SOL,8,59880,5,,,"VWAP farkı < %0,8",56065
+fresh,SOL,9,59880,2,,,"1 dk kırılım yok",2
+fresh,SOL,9,59880,2,,,"5 dk düşüş < %1,2",23894
+fresh,SOL,9,59880,2,,,"5 dk hacim düşük",10
+fresh,SOL,9,59880,2,,,"5 dk kapanışı bekleniyor",35928
+fresh,SOL,9,59880,2,,,"Fitil teyidi yok",44
+fresh,XRP,0,59880,76,0,0,"1 sa aralık < %1,4",51655
+fresh,XRP,0,59880,76,0,0,"Aşırı yükseliş",70
+fresh,XRP,0,59880,76,0,0,"Dönüş veya kırılım yok",177
+fresh,XRP,0,59880,76,0,0,"Hacim düşük",561
+fresh,XRP,0,59880,76,0,0,"Trend zayıf",6243
+fresh,XRP,0,59880,76,0,0,"Yukarı kapanış yok",1098
+fresh,XRP,1,59880,32,0,0,"1 sa aralık < %1,4",51655
+fresh,XRP,1,59880,32,0,0,"Aşırı yükseliş",70
+fresh,XRP,1,59880,32,0,0,"Dönüş veya kırılım yok",177
+fresh,XRP,1,59880,32,0,0,"Hacim düşük",561
+fresh,XRP,1,59880,32,0,0,"Seçilen sinyal yok",44
+fresh,XRP,1,59880,32,0,0,"Trend zayıf",6243
+fresh,XRP,1,59880,32,0,0,"Yukarı kapanış yok",1098
+fresh,XRP,2,59880,49,0,0,"1 sa aralık < %1,4",51655
+fresh,XRP,2,59880,49,0,0,"Aşırı yükseliş",70
+fresh,XRP,2,59880,49,0,0,"Dönüş veya kırılım yok",177
+fresh,XRP,2,59880,49,0,0,"Hacim düşük",561
+fresh,XRP,2,59880,49,0,0,"Seçilen sinyal yok",27
+fresh,XRP,2,59880,49,0,0,"Trend zayıf",6243
+fresh,XRP,2,59880,49,0,0,"Yukarı kapanış yok",1098
+fresh,XRP,3,59880,1,,,"Bant içinde",497
+fresh,XRP,3,59880,1,,,"Hacim bekleniyor",2993
+fresh,XRP,3,59880,1,,,"Hacim sıçraması yok",166
+fresh,XRP,3,59880,1,,,"Tepki bekleniyor",172
+fresh,XRP,3,59880,1,,,"VWAP farkı < %0,8",56051
+fresh,XRP,4,59880,1,,,"Bant içinde",497
+fresh,XRP,4,59880,1,,,"Hacim bekleniyor",2993
+fresh,XRP,4,59880,1,,,"Hacim sıçraması yok",166
+fresh,XRP,4,59880,1,,,"Tepki bekleniyor",172
+fresh,XRP,4,59880,1,,,"VWAP farkı < %0,8",56051
+fresh,XRP,5,59880,21,,,"1 sa aralık < %1,8",55727
+fresh,XRP,5,59880,21,,,"30 dk trend zayıf",2812
+fresh,XRP,5,59880,21,,,"Hacim < 2 kat",1172
+fresh,XRP,5,59880,21,,,"Kırılım bekleniyor",125
+fresh,XRP,5,59880,21,,,"İvme aralık dışında",23
+fresh,XRP,6,59880,39,,,"Satış hacmi düşük",122
+fresh,XRP,6,59880,39,,,"Sert düşüş yok",59517
+fresh,XRP,6,59880,39,,,"Tepki bekleniyor",185
+fresh,XRP,6,59880,39,,,"Tepki geç kaldı",17
+fresh,XRP,7,59880,1,,,"Bant içinde",497
+fresh,XRP,7,59880,1,,,"Hacim bekleniyor",2993
+fresh,XRP,7,59880,1,,,"Hacim sıçraması yok",166
+fresh,XRP,7,59880,1,,,"Tepki bekleniyor",172
+fresh,XRP,7,59880,1,,,"VWAP farkı < %0,8",56051
+fresh,XRP,8,59880,1,,,"Bant içinde",497
+fresh,XRP,8,59880,1,,,"Hacim bekleniyor",2993
+fresh,XRP,8,59880,1,,,"Hacim sıçraması yok",166
+fresh,XRP,8,59880,1,,,"Tepki bekleniyor",172
+fresh,XRP,8,59880,1,,,"VWAP farkı < %0,8",56051
+fresh,XRP,9,59880,1,,,"1 dk kırılım yok",5
+fresh,XRP,9,59880,1,,,"5 dk düşüş < %1,2",23926
+fresh,XRP,9,59880,1,,,"5 dk kapanışı bekleniyor",35928
+fresh,XRP,9,59880,1,,,"Fitil teyidi yok",20
+fresh,BNB,0,59880,33,4,1,"1 sa aralık < %1,4",54547
+fresh,BNB,0,59880,33,4,1,"Aşırı yükseliş",50
+fresh,BNB,0,59880,33,4,1,"Dönüş veya kırılım yok",61
+fresh,BNB,0,59880,33,4,1,"Hacim düşük",213
+fresh,BNB,0,59880,33,4,1,"Trend zayıf",4197
+fresh,BNB,0,59880,33,4,1,"Yukarı kapanış yok",779
+fresh,BNB,1,59880,15,2,1,"1 sa aralık < %1,4",54547
+fresh,BNB,1,59880,15,2,1,"Aşırı yükseliş",50
+fresh,BNB,1,59880,15,2,1,"Dönüş veya kırılım yok",61
+fresh,BNB,1,59880,15,2,1,"Hacim düşük",213
+fresh,BNB,1,59880,15,2,1,"Seçilen sinyal yok",18
+fresh,BNB,1,59880,15,2,1,"Trend zayıf",4197
+fresh,BNB,1,59880,15,2,1,"Yukarı kapanış yok",779
+fresh,BNB,2,59880,19,0,0,"1 sa aralık < %1,4",54547
+fresh,BNB,2,59880,19,0,0,"Aşırı yükseliş",50
+fresh,BNB,2,59880,19,0,0,"Dönüş veya kırılım yok",61
+fresh,BNB,2,59880,19,0,0,"Hacim düşük",213
+fresh,BNB,2,59880,19,0,0,"Seçilen sinyal yok",14
+fresh,BNB,2,59880,19,0,0,"Trend zayıf",4197
+fresh,BNB,2,59880,19,0,0,"Yukarı kapanış yok",779
+fresh,BNB,3,59880,14,,,"Bant içinde",306
+fresh,BNB,3,59880,14,,,"Hacim bekleniyor",14142
+fresh,BNB,3,59880,14,,,"Hacim sıçraması yok",162
+fresh,BNB,3,59880,14,,,"Tepki bekleniyor",160
+fresh,BNB,3,59880,14,,,"VWAP farkı < %0,8",45096
+fresh,BNB,4,59880,14,,,"Bant içinde",306
+fresh,BNB,4,59880,14,,,"Hacim bekleniyor",14142
+fresh,BNB,4,59880,14,,,"Hacim sıçraması yok",162
+fresh,BNB,4,59880,14,,,"Tepki bekleniyor",160
+fresh,BNB,4,59880,14,,,"VWAP farkı < %0,8",45096
+fresh,BNB,5,59880,10,,,"1 sa aralık < %1,8",57236
+fresh,BNB,5,59880,10,,,"30 dk trend zayıf",1968
+fresh,BNB,5,59880,10,,,"Hacim < 2 kat",574
+fresh,BNB,5,59880,10,,,"Kırılım bekleniyor",79
+fresh,BNB,5,59880,10,,,"İvme aralık dışında",13
+fresh,BNB,6,59880,42,,,"Satış hacmi düşük",83
+fresh,BNB,6,59880,42,,,"Sert düşüş yok",59528
+fresh,BNB,6,59880,42,,,"Tepki bekleniyor",214
+fresh,BNB,6,59880,42,,,"Tepki geç kaldı",13
+fresh,BNB,7,59880,8,,,"Bant içinde",306
+fresh,BNB,7,59880,8,,,"Hacim bekleniyor",14142
+fresh,BNB,7,59880,8,,,"Hacim sıçraması yok",162
+fresh,BNB,7,59880,8,,,"Seyrek işlem",1
+fresh,BNB,7,59880,8,,,"Tepki bekleniyor",160
+fresh,BNB,7,59880,8,,,"VWAP farkı < %0,8",45096
+fresh,BNB,7,59880,8,,,"Zayıf kapanış",5
+fresh,BNB,8,59880,14,,,"Bant içinde",306
+fresh,BNB,8,59880,14,,,"Hacim bekleniyor",14142
+fresh,BNB,8,59880,14,,,"Hacim sıçraması yok",162
+fresh,BNB,8,59880,14,,,"Tepki bekleniyor",160
+fresh,BNB,8,59880,14,,,"VWAP farkı < %0,8",45096
+fresh,BNB,9,59880,0,,,"1 dk kırılım yok",2
+fresh,BNB,9,59880,0,,,"5 dk düşüş < %1,2",23934
+fresh,BNB,9,59880,0,,,"5 dk hacim düşük",4
+fresh,BNB,9,59880,0,,,"5 dk kapanışı bekleniyor",35928
+fresh,BNB,9,59880,0,,,"Fitil teyidi yok",12
+fresh,DOGE,0,59880,80,1,0,"1 sa aralık < %1,4",50693
+fresh,DOGE,0,59880,80,1,0,"Aşırı yükseliş",52
+fresh,DOGE,0,59880,80,1,0,"Dönüş veya kırılım yok",112
+fresh,DOGE,0,59880,80,1,0,"Hacim düşük",537
+fresh,DOGE,0,59880,80,1,0,"Trend zayıf",7255
+fresh,DOGE,0,59880,80,1,0,"Yukarı kapanış yok",1151
+fresh,DOGE,1,59880,23,0,0,"1 sa aralık < %1,4",50693
+fresh,DOGE,1,59880,23,0,0,"Aşırı yükseliş",52
+fresh,DOGE,1,59880,23,0,0,"Dönüş veya kırılım yok",112
+fresh,DOGE,1,59880,23,0,0,"Hacim düşük",537
+fresh,DOGE,1,59880,23,0,0,"Seçilen sinyal yok",57
+fresh,DOGE,1,59880,23,0,0,"Trend zayıf",7255
+fresh,DOGE,1,59880,23,0,0,"Yukarı kapanış yok",1151
+fresh,DOGE,2,59880,63,0,0,"1 sa aralık < %1,4",50693
+fresh,DOGE,2,59880,63,0,0,"Aşırı yükseliş",52
+fresh,DOGE,2,59880,63,0,0,"Dönüş veya kırılım yok",112
+fresh,DOGE,2,59880,63,0,0,"Hacim düşük",537
+fresh,DOGE,2,59880,63,0,0,"Seçilen sinyal yok",17
+fresh,DOGE,2,59880,63,0,0,"Trend zayıf",7255
+fresh,DOGE,2,59880,63,0,0,"Yukarı kapanış yok",1151
+fresh,DOGE,3,59880,6,,,"Bant içinde",518
+fresh,DOGE,3,59880,6,,,"Hacim bekleniyor",8582
+fresh,DOGE,3,59880,6,,,"Hacim sıçraması yok",399
+fresh,DOGE,3,59880,6,,,"Tepki bekleniyor",208
+fresh,DOGE,3,59880,6,,,"VWAP farkı < %0,8",50167
+fresh,DOGE,4,59880,6,,,"Bant içinde",518
+fresh,DOGE,4,59880,6,,,"Hacim bekleniyor",8582
+fresh,DOGE,4,59880,6,,,"Hacim sıçraması yok",399
+fresh,DOGE,4,59880,6,,,"Tepki bekleniyor",208
+fresh,DOGE,4,59880,6,,,"VWAP farkı < %0,8",50167
+fresh,DOGE,5,59880,34,,,"1 sa aralık < %1,8",54738
+fresh,DOGE,5,59880,34,,,"30 dk trend zayıf",3773
+fresh,DOGE,5,59880,34,,,"Hacim < 2 kat",1161
+fresh,DOGE,5,59880,34,,,"Kırılım bekleniyor",151
+fresh,DOGE,5,59880,34,,,"İvme aralık dışında",23
+fresh,DOGE,6,59880,94,,,"Satış hacmi düşük",253
+fresh,DOGE,6,59880,94,,,"Sert düşüş yok",59165
+fresh,DOGE,6,59880,94,,,"Tepki bekleniyor",336
+fresh,DOGE,6,59880,94,,,"Tepki geç kaldı",32
+fresh,DOGE,7,59880,5,,,"Bant içinde",518
+fresh,DOGE,7,59880,5,,,"Hacim bekleniyor",8582
+fresh,DOGE,7,59880,5,,,"Hacim sıçraması yok",399
+fresh,DOGE,7,59880,5,,,"Tepki bekleniyor",208
+fresh,DOGE,7,59880,5,,,"VWAP farkı < %0,8",50167
+fresh,DOGE,7,59880,5,,,"Zayıf kapanış",1
+fresh,DOGE,8,59880,6,,,"Bant içinde",518
+fresh,DOGE,8,59880,6,,,"Hacim bekleniyor",8582
+fresh,DOGE,8,59880,6,,,"Hacim sıçraması yok",399
+fresh,DOGE,8,59880,6,,,"Tepki bekleniyor",208
+fresh,DOGE,8,59880,6,,,"VWAP farkı < %0,8",50167
+fresh,DOGE,9,59880,2,,,"1 dk kırılım yok",7
+fresh,DOGE,9,59880,2,,,"5 dk düşüş < %1,2",23898
+fresh,DOGE,9,59880,2,,,"5 dk hacim düşük",10
+fresh,DOGE,9,59880,2,,,"5 dk kapanışı bekleniyor",35928
+fresh,DOGE,9,59880,2,,,"Fitil teyidi yok",32
+fresh,DOGE,9,59880,2,,,"Giriş gecikti",3
+old,BTC,0,254880,182,0,0,"1 sa aralık < %1,4",235714
+old,BTC,0,254880,182,0,0,"Aşırı yükseliş",182
+old,BTC,0,254880,182,0,0,"Dönüş veya kırılım yok",257
+old,BTC,0,254880,182,0,0,"Hacim düşük",1320
+old,BTC,0,254880,182,0,0,"Trend zayıf",14830
+old,BTC,0,254880,182,0,0,"Yukarı kapanış yok",2395
+old,BTC,1,254880,69,0,0,"1 sa aralık < %1,4",235714
+old,BTC,1,254880,69,0,0,"Aşırı yükseliş",182
+old,BTC,1,254880,69,0,0,"Dönüş veya kırılım yok",257
+old,BTC,1,254880,69,0,0,"Hacim düşük",1320
+old,BTC,1,254880,69,0,0,"Seçilen sinyal yok",113
+old,BTC,1,254880,69,0,0,"Trend zayıf",14830
+old,BTC,1,254880,69,0,0,"Yukarı kapanış yok",2395
+old,BTC,2,254880,130,4,0,"1 sa aralık < %1,4",235714
+old,BTC,2,254880,130,4,0,"Aşırı yükseliş",182
+old,BTC,2,254880,130,4,0,"Dönüş veya kırılım yok",257
+old,BTC,2,254880,130,4,0,"Hacim düşük",1320
+old,BTC,2,254880,130,4,0,"Seçilen sinyal yok",52
+old,BTC,2,254880,130,4,0,"Trend zayıf",14830
+old,BTC,2,254880,130,4,0,"Yukarı kapanış yok",2395
+old,BTC,3,254880,1,,,"Bant içinde",1167
+old,BTC,3,254880,1,,,"Hacim bekleniyor",3400
+old,BTC,3,254880,1,,,"Hacim sıçraması yok",330
+old,BTC,3,254880,1,,,"Tepki bekleniyor",341
+old,BTC,3,254880,1,,,"VWAP farkı < %0,8",249641
+old,BTC,4,254880,1,,,"Bant içinde",1167
+old,BTC,4,254880,1,,,"Hacim bekleniyor",3400
+old,BTC,4,254880,1,,,"Hacim sıçraması yok",330
+old,BTC,4,254880,1,,,"Tepki bekleniyor",341
+old,BTC,4,254880,1,,,"VWAP farkı < %0,8",249641
+old,BTC,5,254880,50,,,"1 sa aralık < %1,8",244154
+old,BTC,5,254880,50,,,"30 dk trend zayıf",7632
+old,BTC,5,254880,50,,,"Hacim < 2 kat",2711
+old,BTC,5,254880,50,,,"Kırılım bekleniyor",253
+old,BTC,5,254880,50,,,"İvme aralık dışında",80
+old,BTC,6,254880,116,,,"Satış hacmi düşük",629
+old,BTC,6,254880,116,,,"Sert düşüş yok",253611
+old,BTC,6,254880,116,,,"Tepki bekleniyor",485
+old,BTC,6,254880,116,,,"Tepki geç kaldı",39
+old,BTC,7,254880,1,,,"Bant içinde",1167
+old,BTC,7,254880,1,,,"Hacim bekleniyor",3400
+old,BTC,7,254880,1,,,"Hacim sıçraması yok",330
+old,BTC,7,254880,1,,,"Tepki bekleniyor",341
+old,BTC,7,254880,1,,,"VWAP farkı < %0,8",249641
+old,BTC,8,254880,1,,,"Bant içinde",1167
+old,BTC,8,254880,1,,,"Hacim bekleniyor",3400
+old,BTC,8,254880,1,,,"Hacim sıçraması yok",330
+old,BTC,8,254880,1,,,"Tepki bekleniyor",341
+old,BTC,8,254880,1,,,"VWAP farkı < %0,8",249641
+old,BTC,9,254880,4,,,"1 dk kırılım yok",25
+old,BTC,9,254880,4,,,"5 dk düşüş < %1,2",101828
+old,BTC,9,254880,4,,,"5 dk hacim düşük",34
+old,BTC,9,254880,4,,,"5 dk kapanışı bekleniyor",152928
+old,BTC,9,254880,4,,,"Fitil teyidi yok",58
+old,BTC,9,254880,4,,,"Giriş gecikti",3
+old,ETH,0,254880,271,4,0,"1 sa aralık < %1,4",225771
+old,ETH,0,254880,271,4,0,"Aşırı yükseliş",298
+old,ETH,0,254880,271,4,0,"Dönüş veya kırılım yok",387
+old,ETH,0,254880,271,4,0,"Hacim düşük",1738
+old,ETH,0,254880,271,4,0,"Trend zayıf",22875
+old,ETH,0,254880,271,4,0,"Yukarı kapanış yok",3540
+old,ETH,1,254880,101,1,0,"1 sa aralık < %1,4",225771
+old,ETH,1,254880,101,1,0,"Aşırı yükseliş",298
+old,ETH,1,254880,101,1,0,"Dönüş veya kırılım yok",387
+old,ETH,1,254880,101,1,0,"Hacim düşük",1738
+old,ETH,1,254880,101,1,0,"Seçilen sinyal yok",170
+old,ETH,1,254880,101,1,0,"Trend zayıf",22875
+old,ETH,1,254880,101,1,0,"Yukarı kapanış yok",3540
+old,ETH,2,254880,193,0,0,"1 sa aralık < %1,4",225771
+old,ETH,2,254880,193,0,0,"Aşırı yükseliş",298
+old,ETH,2,254880,193,0,0,"Dönüş veya kırılım yok",387
+old,ETH,2,254880,193,0,0,"Hacim düşük",1738
+old,ETH,2,254880,193,0,0,"Seçilen sinyal yok",78
+old,ETH,2,254880,193,0,0,"Trend zayıf",22875
+old,ETH,2,254880,193,0,0,"Yukarı kapanış yok",3540
+old,ETH,3,254880,3,,,"Bant içinde",1562
+old,ETH,3,254880,3,,,"Hacim bekleniyor",10152
+old,ETH,3,254880,3,,,"Hacim sıçraması yok",295
+old,ETH,3,254880,3,,,"Tepki bekleniyor",457
+old,ETH,3,254880,3,,,"VWAP farkı < %0,8",242411
+old,ETH,4,254880,3,,,"Bant içinde",1562
+old,ETH,4,254880,3,,,"Hacim bekleniyor",10152
+old,ETH,4,254880,3,,,"Hacim sıçraması yok",295
+old,ETH,4,254880,3,,,"Tepki bekleniyor",457
+old,ETH,4,254880,3,,,"VWAP farkı < %0,8",242411
+old,ETH,5,254880,68,,,"1 sa aralık < %1,8",239028
+old,ETH,5,254880,68,,,"30 dk trend zayıf",11484
+old,ETH,5,254880,68,,,"Hacim < 2 kat",3808
+old,ETH,5,254880,68,,,"Kırılım bekleniyor",367
+old,ETH,5,254880,68,,,"İvme aralık dışında",125
+old,ETH,6,254880,196,,,"Satış hacmi düşük",649
+old,ETH,6,254880,196,,,"Sert düşüş yok",253001
+old,ETH,6,254880,196,,,"Tepki bekleniyor",945
+old,ETH,6,254880,196,,,"Tepki geç kaldı",89
+old,ETH,7,254880,2,,,"Bant içinde",1562
+old,ETH,7,254880,2,,,"Hacim bekleniyor",10152
+old,ETH,7,254880,2,,,"Hacim sıçraması yok",295
+old,ETH,7,254880,2,,,"Tepki bekleniyor",457
+old,ETH,7,254880,2,,,"VWAP farkı < %0,8",242411
+old,ETH,7,254880,2,,,"Zayıf kapanış",1
+old,ETH,8,254880,3,,,"Bant içinde",1562
+old,ETH,8,254880,3,,,"Hacim bekleniyor",10152
+old,ETH,8,254880,3,,,"Hacim sıçraması yok",295
+old,ETH,8,254880,3,,,"Tepki bekleniyor",457
+old,ETH,8,254880,3,,,"VWAP farkı < %0,8",242411
+old,ETH,9,254880,10,,,"1 dk kırılım yok",41
+old,ETH,9,254880,10,,,"5 dk düşüş < %1,2",101750
+old,ETH,9,254880,10,,,"5 dk hacim düşük",36
+old,ETH,9,254880,10,,,"5 dk kapanışı bekleniyor",152928
+old,ETH,9,254880,10,,,"Fitil teyidi yok",104
+old,ETH,9,254880,10,,,"Giriş gecikti",11
+old,SOL,0,254880,412,2,0,"1 sa aralık < %1,4",216871
+old,SOL,0,254880,412,2,0,"Aşırı yükseliş",298
+old,SOL,0,254880,412,2,0,"Dönüş veya kırılım yok",558
+old,SOL,0,254880,412,2,0,"Hacim düşük",2365
+old,SOL,0,254880,412,2,0,"Trend zayıf",29486
+old,SOL,0,254880,412,2,0,"Yukarı kapanış yok",4890
+old,SOL,1,254880,158,10,0,"1 sa aralık < %1,4",216871
+old,SOL,1,254880,158,10,0,"Aşırı yükseliş",298
+old,SOL,1,254880,158,10,0,"Dönüş veya kırılım yok",558
+old,SOL,1,254880,158,10,0,"Hacim düşük",2365
+old,SOL,1,254880,158,10,0,"Seçilen sinyal yok",254
+old,SOL,1,254880,158,10,0,"Trend zayıf",29486
+old,SOL,1,254880,158,10,0,"Yukarı kapanış yok",4890
+old,SOL,2,254880,285,4,0,"1 sa aralık < %1,4",216871
+old,SOL,2,254880,285,4,0,"Aşırı yükseliş",298
+old,SOL,2,254880,285,4,0,"Dönüş veya kırılım yok",558
+old,SOL,2,254880,285,4,0,"Hacim düşük",2365
+old,SOL,2,254880,285,4,0,"Seçilen sinyal yok",127
+old,SOL,2,254880,285,4,0,"Trend zayıf",29486
+old,SOL,2,254880,285,4,0,"Yukarı kapanış yok",4890
+old,SOL,3,254880,10,,,"Bant içinde",2322
+old,SOL,3,254880,10,,,"Hacim bekleniyor",25671
+old,SOL,3,254880,10,,,"Hacim sıçraması yok",841
+old,SOL,3,254880,10,,,"Tepki bekleniyor",760
+old,SOL,3,254880,10,,,"VWAP farkı < %0,8",225276
+old,SOL,4,254880,10,,,"Bant içinde",2322
+old,SOL,4,254880,10,,,"Hacim bekleniyor",25671
+old,SOL,4,254880,10,,,"Hacim sıçraması yok",841
+old,SOL,4,254880,10,,,"Tepki bekleniyor",760
+old,SOL,4,254880,10,,,"VWAP farkı < %0,8",225276
+old,SOL,5,254880,96,,,"1 sa aralık < %1,8",234221
+old,SOL,5,254880,96,,,"30 dk trend zayıf",14526
+old,SOL,5,254880,96,,,"Hacim < 2 kat",5216
+old,SOL,5,254880,96,,,"Kırılım bekleniyor",655
+old,SOL,5,254880,96,,,"İvme aralık dışında",166
+old,SOL,6,254880,256,,,"Satış hacmi düşük",810
+old,SOL,6,254880,256,,,"Sert düşüş yok",252654
+old,SOL,6,254880,256,,,"Tepki bekleniyor",1023
+old,SOL,6,254880,256,,,"Tepki geç kaldı",137
+old,SOL,7,254880,6,,,"Bant içinde",2322
+old,SOL,7,254880,6,,,"Hacim bekleniyor",25671
+old,SOL,7,254880,6,,,"Hacim sıçraması yok",841
+old,SOL,7,254880,6,,,"Tepki bekleniyor",760
+old,SOL,7,254880,6,,,"VWAP farkı < %0,8",225276
+old,SOL,7,254880,6,,,"Zayıf kapanış",4
+old,SOL,8,254880,10,,,"Bant içinde",2322
+old,SOL,8,254880,10,,,"Hacim bekleniyor",25671
+old,SOL,8,254880,10,,,"Hacim sıçraması yok",841
+old,SOL,8,254880,10,,,"Tepki bekleniyor",760
+old,SOL,8,254880,10,,,"VWAP farkı < %0,8",225276
+old,SOL,9,254880,14,,,"1 dk kırılım yok",34
+old,SOL,9,254880,14,,,"5 dk düşüş < %1,2",101764
+old,SOL,9,254880,14,,,"5 dk hacim düşük",50
+old,SOL,9,254880,14,,,"5 dk kapanışı bekleniyor",152928
+old,SOL,9,254880,14,,,"Fitil teyidi yok",80
+old,SOL,9,254880,14,,,"Giriş gecikti",10
+old,XRP,0,254880,445,5,0,"1 sa aralık < %1,4",215279
+old,XRP,0,254880,445,5,0,"Aşırı yükseliş",393
+old,XRP,0,254880,445,5,0,"Dönüş veya kırılım yok",785
+old,XRP,0,254880,445,5,0,"Hacim düşük",2418
+old,XRP,0,254880,445,5,0,"Trend zayıf",30179
+old,XRP,0,254880,445,5,0,"Yukarı kapanış yok",5381
+old,XRP,1,254880,179,0,0,"1 sa aralık < %1,4",215279
+old,XRP,1,254880,179,0,0,"Aşırı yükseliş",393
+old,XRP,1,254880,179,0,0,"Dönüş veya kırılım yok",785
+old,XRP,1,254880,179,0,0,"Hacim düşük",2418
+old,XRP,1,254880,179,0,0,"Seçilen sinyal yok",266
+old,XRP,1,254880,179,0,0,"Trend zayıf",30179
+old,XRP,1,254880,179,0,0,"Yukarı kapanış yok",5381
+old,XRP,2,254880,299,4,0,"1 sa aralık < %1,4",215279
+old,XRP,2,254880,299,4,0,"Aşırı yükseliş",393
+old,XRP,2,254880,299,4,0,"Dönüş veya kırılım yok",785
+old,XRP,2,254880,299,4,0,"Hacim düşük",2418
+old,XRP,2,254880,299,4,0,"Seçilen sinyal yok",146
+old,XRP,2,254880,299,4,0,"Trend zayıf",30179
+old,XRP,2,254880,299,4,0,"Yukarı kapanış yok",5381
+old,XRP,3,254880,8,,,"Bant içinde",2712
+old,XRP,3,254880,8,,,"Hacim bekleniyor",22659
+old,XRP,3,254880,8,,,"Hacim sıçraması yok",916
+old,XRP,3,254880,8,,,"Tepki bekleniyor",625
+old,XRP,3,254880,8,,,"VWAP farkı < %0,8",227960
+old,XRP,4,254880,8,,,"Bant içinde",2712
+old,XRP,4,254880,8,,,"Hacim bekleniyor",22659
+old,XRP,4,254880,8,,,"Hacim sıçraması yok",916
+old,XRP,4,254880,8,,,"Tepki bekleniyor",625
+old,XRP,4,254880,8,,,"VWAP farkı < %0,8",227960
+old,XRP,5,254880,121,,,"1 sa aralık < %1,8",232889
+old,XRP,5,254880,121,,,"30 dk trend zayıf",15346
+old,XRP,5,254880,121,,,"Hacim < 2 kat",5731
+old,XRP,5,254880,121,,,"Kırılım bekleniyor",631
+old,XRP,5,254880,121,,,"İvme aralık dışında",162
+old,XRP,6,254880,194,,,"Satış hacmi düşük",1253
+old,XRP,6,254880,194,,,"Sert düşüş yok",252407
+old,XRP,6,254880,194,,,"Tepki bekleniyor",931
+old,XRP,6,254880,194,,,"Tepki geç kaldı",95
+old,XRP,7,254880,6,,,"Bant içinde",2712
+old,XRP,7,254880,6,,,"Hacim bekleniyor",22659
+old,XRP,7,254880,6,,,"Hacim sıçraması yok",916
+old,XRP,7,254880,6,,,"Tepki bekleniyor",625
+old,XRP,7,254880,6,,,"VWAP farkı < %0,8",227960
+old,XRP,7,254880,6,,,"Zayıf kapanış",2
+old,XRP,8,254880,8,,,"Bant içinde",2712
+old,XRP,8,254880,8,,,"Hacim bekleniyor",22659
+old,XRP,8,254880,8,,,"Hacim sıçraması yok",916
+old,XRP,8,254880,8,,,"Tepki bekleniyor",625
+old,XRP,8,254880,8,,,"VWAP farkı < %0,8",227960
+old,XRP,9,254880,4,,,"1 dk kırılım yok",36
+old,XRP,9,254880,4,,,"5 dk düşüş < %1,2",101706
+old,XRP,9,254880,4,,,"5 dk hacim düşük",94
+old,XRP,9,254880,4,,,"5 dk kapanışı bekleniyor",152928
+old,XRP,9,254880,4,,,"Fitil teyidi yok",104
+old,XRP,9,254880,4,,,"Giriş gecikti",8
+old,BNB,0,254880,121,0,0,"1 sa aralık < %1,4",238355
+old,BNB,0,254880,121,0,0,"Aşırı yükseliş",122
+old,BNB,0,254880,121,0,0,"Dönüş veya kırılım yok",183
+old,BNB,0,254880,121,0,0,"Hacim düşük",605
+old,BNB,0,254880,121,0,0,"Trend zayıf",13117
+old,BNB,0,254880,121,0,0,"Yukarı kapanış yok",2377
+old,BNB,1,254880,40,1,0,"1 sa aralık < %1,4",238355
+old,BNB,1,254880,40,1,0,"Aşırı yükseliş",122
+old,BNB,1,254880,40,1,0,"Dönüş veya kırılım yok",183
+old,BNB,1,254880,40,1,0,"Hacim düşük",605
+old,BNB,1,254880,40,1,0,"Seçilen sinyal yok",81
+old,BNB,1,254880,40,1,0,"Trend zayıf",13117
+old,BNB,1,254880,40,1,0,"Yukarı kapanış yok",2377
+old,BNB,2,254880,87,2,0,"1 sa aralık < %1,4",238355
+old,BNB,2,254880,87,2,0,"Aşırı yükseliş",122
+old,BNB,2,254880,87,2,0,"Dönüş veya kırılım yok",183
+old,BNB,2,254880,87,2,0,"Hacim düşük",605
+old,BNB,2,254880,87,2,0,"Seçilen sinyal yok",34
+old,BNB,2,254880,87,2,0,"Trend zayıf",13117
+old,BNB,2,254880,87,2,0,"Yukarı kapanış yok",2377
+old,BNB,3,254880,18,,,"Bant içinde",916
+old,BNB,3,254880,18,,,"Hacim bekleniyor",80433
+old,BNB,3,254880,18,,,"Hacim sıçraması yok",497
+old,BNB,3,254880,18,,,"Tepki bekleniyor",374
+old,BNB,3,254880,18,,,"VWAP farkı < %0,8",172642
+old,BNB,4,254880,18,,,"Bant içinde",916
+old,BNB,4,254880,18,,,"Hacim bekleniyor",80433
+old,BNB,4,254880,18,,,"Hacim sıçraması yok",497
+old,BNB,4,254880,18,,,"Tepki bekleniyor",374
+old,BNB,4,254880,18,,,"VWAP farkı < %0,8",172642
+old,BNB,5,254880,34,,,"1 sa aralık < %1,8",246563
+old,BNB,5,254880,34,,,"30 dk trend zayıf",6216
+old,BNB,5,254880,34,,,"Hacim < 2 kat",1750
+old,BNB,5,254880,34,,,"Kırılım bekleniyor",271
+old,BNB,5,254880,34,,,"İvme aralık dışında",46
+old,BNB,6,254880,84,,,"Satış hacmi düşük",239
+old,BNB,6,254880,84,,,"Sert düşüş yok",253909
+old,BNB,6,254880,84,,,"Tepki bekleniyor",586
+old,BNB,6,254880,84,,,"Tepki geç kaldı",62
+old,BNB,7,254880,9,,,"Bant içinde",916
+old,BNB,7,254880,9,,,"Hacim bekleniyor",80433
+old,BNB,7,254880,9,,,"Hacim sıçraması yok",497
+old,BNB,7,254880,9,,,"Seyrek işlem",4
+old,BNB,7,254880,9,,,"Tepki bekleniyor",374
+old,BNB,7,254880,9,,,"VWAP farkı < %0,8",172642
+old,BNB,7,254880,9,,,"Zayıf kapanış",5
+old,BNB,8,254880,18,,,"Bant içinde",916
+old,BNB,8,254880,18,,,"Hacim bekleniyor",80433
+old,BNB,8,254880,18,,,"Hacim sıçraması yok",497
+old,BNB,8,254880,18,,,"Tepki bekleniyor",374
+old,BNB,8,254880,18,,,"VWAP farkı < %0,8",172642
+old,BNB,9,254880,2,,,"1 dk kırılım yok",22
+old,BNB,9,254880,2,,,"5 dk düşüş < %1,2",101860
+old,BNB,9,254880,2,,,"5 dk hacim düşük",14
+old,BNB,9,254880,2,,,"5 dk kapanışı bekleniyor",152928
+old,BNB,9,254880,2,,,"Fitil teyidi yok",52
+old,BNB,9,254880,2,,,"Giriş gecikti",2
+old,DOGE,0,254880,399,0,0,"1 sa aralık < %1,4",214838
+old,DOGE,0,254880,399,0,0,"Aşırı yükseliş",340
+old,DOGE,0,254880,399,0,0,"Dönüş veya kırılım yok",497
+old,DOGE,0,254880,399,0,0,"Hacim düşük",1899
+old,DOGE,0,254880,399,0,0,"Trend zayıf",31042
+old,DOGE,0,254880,399,0,0,"Yukarı kapanış yok",5865
+old,DOGE,1,254880,142,4,0,"1 sa aralık < %1,4",214838
+old,DOGE,1,254880,142,4,0,"Aşırı yükseliş",340
+old,DOGE,1,254880,142,4,0,"Dönüş veya kırılım yok",497
+old,DOGE,1,254880,142,4,0,"Hacim düşük",1899
+old,DOGE,1,254880,142,4,0,"Seçilen sinyal yok",257
+old,DOGE,1,254880,142,4,0,"Trend zayıf",31042
+old,DOGE,1,254880,142,4,0,"Yukarı kapanış yok",5865
+old,DOGE,2,254880,277,2,0,"1 sa aralık < %1,4",214838
+old,DOGE,2,254880,277,2,0,"Aşırı yükseliş",340
+old,DOGE,2,254880,277,2,0,"Dönüş veya kırılım yok",497
+old,DOGE,2,254880,277,2,0,"Hacim düşük",1899
+old,DOGE,2,254880,277,2,0,"Seçilen sinyal yok",122
+old,DOGE,2,254880,277,2,0,"Trend zayıf",31042
+old,DOGE,2,254880,277,2,0,"Yukarı kapanış yok",5865
+old,DOGE,3,254880,24,,,"Bant içinde",2825
+old,DOGE,3,254880,24,,,"Hacim bekleniyor",68965
+old,DOGE,3,254880,24,,,"Hacim sıçraması yok",1131
+old,DOGE,3,254880,24,,,"Tepki bekleniyor",867
+old,DOGE,3,254880,24,,,"VWAP farkı < %0,8",181068
+old,DOGE,4,254880,24,,,"Bant içinde",2825
+old,DOGE,4,254880,24,,,"Hacim bekleniyor",68965
+old,DOGE,4,254880,24,,,"Hacim sıçraması yok",1131
+old,DOGE,4,254880,24,,,"Tepki bekleniyor",867
+old,DOGE,4,254880,24,,,"VWAP farkı < %0,8",181068
+old,DOGE,5,254880,104,,,"1 sa aralık < %1,8",231689
+old,DOGE,5,254880,104,,,"30 dk trend zayıf",16979
+old,DOGE,5,254880,104,,,"Hacim < 2 kat",5243
+old,DOGE,5,254880,104,,,"Kırılım bekleniyor",697
+old,DOGE,5,254880,104,,,"İvme aralık dışında",168
+old,DOGE,6,254880,289,,,"Satış hacmi düşük",1111
+old,DOGE,6,254880,289,,,"Sert düşüş yok",251946
+old,DOGE,6,254880,289,,,"Tepki bekleniyor",1383
+old,DOGE,6,254880,289,,,"Tepki geç kaldı",151
+old,DOGE,7,254880,12,,,"Bant içinde",2825
+old,DOGE,7,254880,12,,,"Hacim bekleniyor",68965
+old,DOGE,7,254880,12,,,"Hacim sıçraması yok",1131
+old,DOGE,7,254880,12,,,"Seyrek işlem",3
+old,DOGE,7,254880,12,,,"Tepki bekleniyor",867
+old,DOGE,7,254880,12,,,"VWAP farkı < %0,8",181068
+old,DOGE,7,254880,12,,,"Zayıf kapanış",9
+old,DOGE,8,254880,24,,,"Bant içinde",2825
+old,DOGE,8,254880,24,,,"Hacim bekleniyor",68965
+old,DOGE,8,254880,24,,,"Hacim sıçraması yok",1131
+old,DOGE,8,254880,24,,,"Tepki bekleniyor",867
+old,DOGE,8,254880,24,,,"VWAP farkı < %0,8",181068
+old,DOGE,9,254880,15,,,"1 dk kırılım yok",52
+old,DOGE,9,254880,15,,,"5 dk düşüş < %1,2",101654
+old,DOGE,9,254880,15,,,"5 dk hacim düşük",78
+old,DOGE,9,254880,15,,,"5 dk kapanışı bekleniyor",152928
+old,DOGE,9,254880,15,,,"Fitil teyidi yok",140
+old,DOGE,9,254880,15,,,"Giriş gecikti",13

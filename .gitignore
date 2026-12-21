@@ -32,3 +32,12 @@ Thumbs.db
 
 data15/*.gz
 data20/*.gz
+
+/target/
+/ttest/
+/data/
+/archive31/
+plan.json
+islemler.json
+sinyal28.json
+*.next
